@@ -39,7 +39,7 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Jokers Junk Removal <onboarding@resend.dev>',
+        from: 'Jokers Junk Removal <hello@jokersjunk.com>',
         to: ['cuhrich77@gmail.com'],
         subject: '🚛 New Booking' + (bookingNumber ? ' ' + String(bookingNumber).replace(/[^\w-]/g, '') : '') + ' — Jokers Junk Removal!',
         html: `
@@ -104,6 +104,51 @@ export default async function handler(req, res) {
     });
 
     const data = await response.json();
+
+    // Customer confirmation (only if they gave an email). Never blocks the owner notification.
+    const custEmail = String(email || '').trim();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(custEmail)) {
+      try {
+        const row = (label, value) => value ? `
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #e8e8e8;font-weight:bold;color:#555;width:130px;">${label}</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #e8e8e8;">${esc(value)}</td>
+                </tr>` : '';
+        const bNo = String(bookingNumber || '').replace(/[^\w-]/g, '');
+        await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            from: 'Jokers Junk Removal <hello@jokersjunk.com>',
+            reply_to: 'hello@jokersjunk.com',
+            to: [custEmail],
+            subject: 'Your Jokers Junk Removal booking' + (bNo ? ' ' + bNo : '') + ' is confirmed',
+            html: `
+          <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;color:#333;">
+            <div style="background:#2d7a3a;padding:24px;border-radius:12px 12px 0 0;text-align:center;">
+              <h1 style="color:#fff;margin:0;font-size:24px;">You're booked!</h1>
+              <p style="color:#f0f9f2;margin:8px 0 0;">Jokers Junk Removal</p>
+            </div>
+            <div style="background:#f9f9f9;padding:24px;border-radius:0 0 12px 12px;border:1px solid #e8e8e8;">
+              <p style="margin-top:0;">Hi ${esc(firstName)}, thanks for booking with us. Here are your details:</p>
+              <table style="width:100%;border-collapse:collapse;">
+                ${row('Booking #', bNo)}
+                ${row('Service', serviceType)}
+                ${row('When', scheduledFor)}
+                ${row('Address', address)}
+                ${row('Estimate', estimate)}
+              </table>
+              <p style="margin-bottom:0;">We'll call you <strong>30 minutes before we arrive</strong>. Need to change something? Call or text us at <a href="tel:9043341521" style="color:#2d7a3a;font-weight:bold;">(904) 334-1521</a> and mention your booking number.</p>
+              <p style="color:#999;font-size:12px;margin-top:20px;">Jokers Junk Removal · Saint Augustine, FL</p>
+            </div>
+          </div>`,
+          }),
+        });
+      } catch (e) {
+        console.error('Customer email error:', e);
+      }
+    }
+
     return res.status(200).json({ success: true, data });
   } catch (err) {
     console.error('Resend error:', err);
