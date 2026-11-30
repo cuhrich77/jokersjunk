@@ -13,7 +13,7 @@ export async function createHubSpotContact(leadData) {
           lifecyclestage: 'lead',
         },
         dealData: {
-          dealname: `${leadData.firstName || ''} ${leadData.lastName || ''} — ${leadData.serviceType || leadData.service || ''}`,
+          dealname: `${leadData.bookingNumber ? leadData.bookingNumber + ' — ' : ''}${leadData.firstName || ''} ${leadData.lastName || ''} — ${leadData.serviceType || leadData.service || ''}`,
           dealstage: 'appointmentscheduled',
           pipeline: 'default',
           description: leadData.message || '',

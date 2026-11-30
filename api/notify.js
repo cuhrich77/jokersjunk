@@ -4,7 +4,7 @@ export default async function handler(req, res) {
   }
 
   const apiKey = process.env.RESEND_API_KEY;
-  const { firstName, lastName, phone, email, address, serviceType, scheduledFor, message, type, estimate, photos, photosAttempted, photosFailed } = req.body;
+  const { bookingNumber, firstName, lastName, phone, email, address, serviceType, scheduledFor, message, type, estimate, photos, photosAttempted, photosFailed } = req.body;
   const esc = (v) => String(v || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const tel = String(phone || '').replace(/[^\d+]/g, '');
   const estimateRow = estimate ? `
@@ -41,7 +41,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         from: 'Jokers Junk Removal <onboarding@resend.dev>',
         to: ['cuhrich77@gmail.com'],
-        subject: '🚛 New Booking — Jokers Junk Removal!',
+        subject: '🚛 New Booking' + (bookingNumber ? ' ' + String(bookingNumber).replace(/[^\w-]/g, '') : '') + ' — Jokers Junk Removal!',
         html: `
           <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;">
             <div style="background:#2d7a3a;padding:24px;border-radius:12px 12px 0 0;text-align:center;">
@@ -50,6 +50,10 @@ export default async function handler(req, res) {
             </div>
             <div style="background:#f9f9f9;padding:24px;border-radius:0 0 12px 12px;border:1px solid #e8e8e8;">
               <table style="width:100%;border-collapse:collapse;">
+                ${bookingNumber ? `<tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #e8e8e8;font-weight:bold;color:#555;width:140px;">🔖 Booking #</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #e8e8e8;font-weight:bold;">${esc(bookingNumber)}</td>
+                </tr>` : ''}
                 <tr>
                   <td style="padding:10px 0;border-bottom:1px solid #e8e8e8;font-weight:bold;color:#555;width:140px;">👤 Name</td>
                   <td style="padding:10px 0;border-bottom:1px solid #e8e8e8;">${esc(firstName)} ${esc(lastName)}</td>
