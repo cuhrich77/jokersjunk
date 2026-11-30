@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { supabase } from '../lib/supabase';
 import { btnStyle, G, P } from './AuthCard';
 
@@ -12,6 +13,51 @@ const STATUS = {
   lost:      { label: 'Closed',     bg: '#eee',    fg: '#777',    active: false },
 };
 const statusOf = s => STATUS[s] || { label: s ? s[0].toUpperCase() + s.slice(1) : 'Received', bg: '#eee', fg: '#555', active: false };
+
+function ChangeRequest({ b }) {
+  const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState('reschedule');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+
+  const send = async () => {
+    setBusy(true);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const res = await fetch('/api/request-change', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (data.session?.access_token || '') },
+        body: JSON.stringify({ leadId: b.id, kind, note }),
+      });
+      if (!res.ok) throw new Error('failed');
+      setSent(true);
+      toast.success('Request sent. We will be in touch!');
+    } catch (e) {
+      toast.error('Could not send. Please call (904) 334-1521');
+    }
+    setBusy(false);
+  };
+
+  if (sent) return <div style={{ marginTop: 10, fontSize: '.85rem', color: G, fontWeight: 600 }}>✓ Request sent. We'll confirm with you shortly.</div>;
+  if (!open) return <button onClick={() => setOpen(true)} style={{ background: 'none', border: 'none', color: P, fontWeight: 700, fontSize: '.85rem', cursor: 'pointer', padding: '10px 0 0' }}>Need to change this booking?</button>;
+  const pill = on => ({ flex: 1, padding: '8px 0', borderRadius: 8, border: '2px solid ' + (on ? P : '#e8e8e8'), background: on ? '#f3e8f7' : '#fff', color: on ? P : '#666', fontWeight: 700, fontSize: '.85rem', cursor: 'pointer' });
+  return (
+    <div style={{ marginTop: 10, padding: 12, background: '#f9f9f9', borderRadius: 10 }}>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+        <button onClick={() => setKind('reschedule')} style={pill(kind === 'reschedule')}>Reschedule</button>
+        <button onClick={() => setKind('cancel')} style={pill(kind === 'cancel')}>Cancel</button>
+      </div>
+      <textarea value={note} onChange={e => setNote(e.target.value)} maxLength={500} rows={2}
+        placeholder={kind === 'cancel' ? 'Anything we should know? (optional)' : 'What day and time works better?'}
+        style={{ width: '100%', boxSizing: 'border-box', padding: 10, border: '2px solid #e8e8e8', borderRadius: 8, fontSize: '16px', fontFamily: 'inherit' }} />
+      <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+        <button onClick={() => setOpen(false)} style={{ ...pill(false), flex: 'none', padding: '8px 16px' }}>Back</button>
+        <button onClick={send} disabled={busy} style={{ ...btnStyle, marginTop: 0, padding: '9px 0', fontSize: '.9rem', opacity: busy ? 0.6 : 1 }}>{busy ? 'Sending...' : 'Send request'}</button>
+      </div>
+    </div>
+  );
+}
 
 function Card({ b, onRebook }) {
   const st = statusOf(b.status);
@@ -34,6 +80,7 @@ function Card({ b, onRebook }) {
       <button onClick={() => onRebook(b)} style={{ ...btnStyle, marginTop: 10, padding: '10px 0', background: '#fff', color: G, border: '2px solid ' + G, fontSize: '.9rem' }}>
         🔁 Book again
       </button>
+      {st.active && <ChangeRequest b={b} />}
     </div>
   );
 }
