@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/AuthContext';
 import AuthCard, { Field, btnStyle, G } from '../components/AuthCard';
+import MyBookings from '../components/MyBookings';
 import QuoteForm, { AddressAutocomplete } from '../components/QuoteForm';
 
 const tabStyle = active => ({
@@ -13,7 +14,8 @@ const tabStyle = active => ({
 
 export default function Account() {
   const { user, loading, signOut } = useAuth();
-  const [tab, setTab] = useState('book');
+  const [tab, setTab] = useState('bookings');
+  const [rebook, setRebook] = useState(null);
   const [f, setF] = useState({ first_name: '', last_name: '', phone: '', address: '', zip: '' });
   const [busy, setBusy] = useState(false);
 
@@ -28,8 +30,12 @@ export default function Account() {
   const prefill = useMemo(() => {
     if (!user) return null;
     const m = user.user_metadata || {};
-    return { firstName: m.first_name, lastName: m.last_name, phone: m.phone, email: user.email, address: m.address, zip: m.zip };
-  }, [user]);
+    return {
+      firstName: m.first_name, lastName: m.last_name, phone: m.phone, email: user.email,
+      address: rebook?.address || m.address, zip: rebook?.zip || m.zip,
+      service: rebook?.service_type, type: rebook?.customer_type,
+    };
+  }, [user, rebook]);
 
   if (loading) return <AuthCard title="Loading..." />;
   if (!user) return <Navigate to="/signin" replace state={{ from: '/account' }} />;
@@ -48,13 +54,21 @@ export default function Account() {
   return (
     <AuthCard title={'Hey ' + (f.first_name || 'there') + ' 👋'} subtitle={user.email} maxWidth={620}>
       <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
-        <button onClick={() => setTab('book')} style={tabStyle(tab === 'book')}>📦 Book a Pickup</button>
+        <button onClick={() => setTab('bookings')} style={tabStyle(tab === 'bookings')}>📋 My Bookings</button>
+        <button onClick={() => { setRebook(null); setTab('book'); }} style={tabStyle(tab === 'book')}>📦 Book</button>
         <button onClick={() => setTab('info')} style={tabStyle(tab === 'info')}>👤 My Info</button>
       </div>
 
+      {tab === 'bookings' && (
+        <MyBookings
+          onBook={() => { setRebook(null); setTab('book'); }}
+          onRebook={b => { setRebook(b); setTab('book'); }}
+        />
+      )}
+
       {tab === 'book' && (
         <div style={{ margin: '0 -28px' }}>
-          <QuoteForm compact prefill={prefill} />
+          <QuoteForm key={rebook ? rebook.id : 'new'} compact prefill={prefill} />
         </div>
       )}
 

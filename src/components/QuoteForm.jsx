@@ -227,6 +227,8 @@ export default function QuoteForm({ compact = false, prefill = null }) {
       email:     f.email     || prefill.email     || '',
       address:   f.address   || prefill.address   || '',
       zip:       f.zip       || prefill.zip       || '',
+      service:   prefill.service || f.service,
+      type:      prefill.type    || f.type,
     }));
   }, [prefill]);
 
