@@ -20,6 +20,16 @@ function estimateColumns(est) {
   };
 }
 
+// Sequential booking number from the DB (JJ-1001, JJ-1002...). Falls back to a time-based
+// number if the migration hasn't been run, so bookings never break.
+export async function getBookingNumber() {
+  try {
+    const { data, error } = await supabase.rpc('next_booking_number');
+    if (!error && data) return data;
+  } catch (e) {}
+  return 'JJ-' + Date.now().toString(36).toUpperCase().slice(-6);
+}
+
 export async function saveLead(leadData) {
   const base = {
     first_name: leadData.firstName,
@@ -39,6 +49,7 @@ export async function saveLead(leadData) {
     zip: leadData.zip || '',
     customer_type: leadData.customerType || '',
     photo_urls: leadData.photoUrls || [],
+    booking_number: leadData.bookingNumber || null,
     ...estimateColumns(leadData.estimate),
   };
 

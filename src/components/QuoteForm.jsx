@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { saveLead, supabase } from '../lib/supabase';
+import { saveLead, getBookingNumber, supabase } from '../lib/supabase';
 import { createHubSpotContact } from '../lib/hubspot';
 import LoadEstimator from './LoadEstimator';
 import { loadEstimate, saveEstimate, clearEstimate, money, PRICING } from '../lib/estimate';
@@ -207,6 +207,7 @@ export default function QuoteForm({ compact = false, prefill = null }) {
   const [step,       setStep]       = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [submitted,  setSubmitted]  = useState(false);
+  const [bookingNumber, setBookingNumber] = useState('');
   const [photos,     setPhotos]     = useState([]); // [{ file, preview }]
   const [estimate,   setEstimate]   = useState(() => loadEstimate()); // from the /pricing estimator
   const [showEst,    setShowEst]    = useState(false);
@@ -276,7 +277,7 @@ export default function QuoteForm({ compact = false, prefill = null }) {
   const resetForm = () => {
     photos.forEach(p => URL.revokeObjectURL(p.preview));
     setPhotos([]);
-    setSubmitted(false); setStep(1); setEstimate(null); setShowEst(false);
+    setSubmitted(false); setBookingNumber(''); setStep(1); setEstimate(null); setShowEst(false);
     setForm({type:'Home',zip:prefill?.zip||'',service:'',day:null,timeSlot:null,firstName:prefill?.firstName||'',lastName:prefill?.lastName||'',phone:prefill?.phone||'',email:prefill?.email||'',address:prefill?.address||'',message:''});
   };
 
@@ -288,8 +289,10 @@ export default function QuoteForm({ compact = false, prefill = null }) {
       const photoNote = photoUrls.length ? ' | Photos: ' + photoUrls.join(' ') : '';
       const estNote   = estimate ? ' | Online estimate: ' + estimate.summary : '';
 
-      await createHubSpotContact(form);
+      const bookingNo = await getBookingNumber();
+      await createHubSpotContact({ ...form, bookingNumber: bookingNo });
       const { error } = await saveLead({
+        bookingNumber: bookingNo,
         firstName:    form.firstName,
         lastName:     form.lastName,
         phone:        form.phone,
@@ -303,13 +306,14 @@ export default function QuoteForm({ compact = false, prefill = null }) {
         estimate,                 // full estimate object -> estimate_* columns
         photoUrls,                // -> photo_urls
         // Used only if the DB migration hasn't been run yet
-        legacyMessage: form.type + ' customer. ZIP: ' + form.zip + '. ' + form.message + estNote + photoNote,
+        legacyMessage: bookingNo + ' | ' + form.type + ' customer. ZIP: ' + form.zip + '. ' + form.message + estNote + photoNote,
       });
       if (error) throw error;
       await fetch('/api/notify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          bookingNumber: bookingNo,
           firstName: form.firstName,
           lastName: form.lastName,
           phone: form.phone,
@@ -326,6 +330,7 @@ export default function QuoteForm({ compact = false, prefill = null }) {
         }),
       });
       clearEstimate();
+      setBookingNumber(bookingNo);
       setSubmitted(true);
     } catch (err) {
       console.error(err);
@@ -343,6 +348,7 @@ export default function QuoteForm({ compact = false, prefill = null }) {
         We'll call you <strong>30 minutes before arrival</strong> on <strong>{form.day?.full}</strong>.
       </p>
       <div style={{background:GL,borderRadius:16,padding:20,margin:'20px 0',border:'1.5px solid rgba(45,122,58,.2)'}}>
+        {bookingNumber && <div style={{fontSize:'.9rem',color:'#555',marginBottom:6}}>Booking # <strong style={{color:G,letterSpacing:1}}>{bookingNumber}</strong></div>}
         <div style={{fontFamily:'Barlow Condensed,sans-serif',fontSize:'1.1rem',fontWeight:700,color:G,marginBottom:4}}>Your Appointment</div>
         <div style={{fontSize:'.95rem',color:'#555'}}>{form.day?.full}</div>
         <div style={{fontSize:'.95rem',color:'#555'}}>{TIME_SLOTS.find(t=>t.id===form.timeSlot)?.icon} {TIME_SLOTS.find(t=>t.id===form.timeSlot)?.label} · {TIME_SLOTS.find(t=>t.id===form.timeSlot)?.time}</div>
