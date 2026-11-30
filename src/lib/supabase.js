@@ -85,3 +85,9 @@ export async function getLeads() {
     .order('created_at', { ascending: false });
   return { data, error };
 }
+
+// True if this login is in the admins table (RLS lets a user see only their own row).
+export async function checkIsAdmin() {
+  const { data, error } = await supabase.from('admins').select('email').limit(1);
+  return !error && Array.isArray(data) && data.length > 0;
+}

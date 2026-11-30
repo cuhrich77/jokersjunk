@@ -74,7 +74,7 @@ function Card({ b, onRebook }) {
       {b.scheduled_for && <div style={{ fontSize: '.9rem', color: '#555', marginTop: 2 }}>📅 {b.scheduled_for}</div>}
       {b.address && <div style={{ fontSize: '.9rem', color: '#555', marginTop: 2 }}>📍 {b.address}</div>}
       {est && <div style={{ fontSize: '.9rem', color: '#555', marginTop: 2 }}>💰 Online estimate {est}</div>}
-      {b.final_price != null && <div style={{ fontSize: '.9rem', color: '#555', marginTop: 2 }}>🧾 Final price {money(b.final_price)}</div>}
+      {b.final_price != null && <div style={{ fontSize: '.9rem', color: '#555', marginTop: 2 }}>🧾 {b.status === 'paid' ? 'Paid ' : b.status === 'invoiced' ? 'Amount due ' : 'Final price '}{money(b.final_price)}{b.invoice_id ? ' · ' + b.invoice_id : ''}</div>}
       {photos > 0 && <div style={{ fontSize: '.85rem', color: '#777', marginTop: 2 }}>📷 {photos} photo{photos > 1 ? 's' : ''} sent</div>}
       <div style={{ fontSize: '.78rem', color: '#aaa', marginTop: 6 }}>Booked {new Date(b.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
       <button onClick={() => onRebook(b)} style={{ ...btnStyle, marginTop: 10, padding: '10px 0', background: '#fff', color: G, border: '2px solid ' + G, fontSize: '.9rem' }}>
