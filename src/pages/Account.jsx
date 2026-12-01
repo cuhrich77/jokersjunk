@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { supabase } from '../lib/supabase';
+import { supabase, checkIsAdmin } from '../lib/supabase';
 import { useAuth } from '../lib/AuthContext';
 import AuthCard, { Field, btnStyle, G } from '../components/AuthCard';
 import MyBookings from '../components/MyBookings';
@@ -16,6 +16,8 @@ export default function Account() {
   const { user, loading, signOut } = useAuth();
   const [tab, setTab] = useState('bookings');
   const [rebook, setRebook] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => { if (user) checkIsAdmin().then(setIsAdmin); }, [user]);
   const [f, setF] = useState({ first_name: '', last_name: '', phone: '', address: '', zip: '' });
   const [busy, setBusy] = useState(false);
 
@@ -53,6 +55,7 @@ export default function Account() {
 
   return (
     <AuthCard title={'Hey ' + (f.first_name || 'there') + ' 👋'} subtitle={user.email} maxWidth={620}>
+      {isAdmin && <Link to="/admin" style={{ display: 'block', marginBottom: 16, color: '#7b2d8b', fontWeight: 700 }}>⚙️ Open admin</Link>}
       <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
         <button onClick={() => setTab('bookings')} style={tabStyle(tab === 'bookings')}>📋 My Bookings</button>
         <button onClick={() => { setRebook(null); setTab('book'); }} style={tabStyle(tab === 'book')}>📦 Book</button>
