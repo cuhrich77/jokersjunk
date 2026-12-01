@@ -4,9 +4,10 @@ import toast from 'react-hot-toast';
 import { supabase, checkIsAdmin, updateLead } from '../lib/supabase';
 import { useAuth } from '../lib/AuthContext';
 import { btnStyle, G, P, inputStyle } from '../components/AuthCard';
+import AdminDashboard from '../components/AdminDashboard';
 
 const STATUSES = ['new', 'contacted', 'booked', 'completed', 'invoiced', 'paid', 'lost', 'cancelled'];
-const FILTERS = [['open', 'Open'], ['all', 'All'], ['invoiced', 'Unpaid'], ['paid', 'Paid']];
+const FILTERS = [['dash', '📊'], ['open', 'Open'], ['all', 'All'], ['invoiced', 'Unpaid'], ['paid', 'Paid']];
 const OPEN = ['new', 'contacted', 'booked', 'completed'];
 const METHODS = ['Cash', 'Card', 'Venmo', 'Zelle', 'Check'];
 
@@ -98,10 +99,10 @@ export default function Admin() {
   const { user, loading } = useAuth();
   const [isAdmin, setIsAdmin] = useState(null);
   const [rows, setRows] = useState([]);
-  const [filter, setFilter] = useState('open');
+  const [filter, setFilter] = useState('dash');
 
   const load = useCallback(async () => {
-    const { data } = await supabase.from('leads').select('*').order('created_at', { ascending: false }).limit(200);
+    const { data } = await supabase.from('leads').select('*').order('created_at', { ascending: false }).limit(1000);
     setRows(data || []);
   }, []);
 
@@ -128,8 +129,9 @@ export default function Admin() {
             <button key={k} onClick={() => setFilter(k)} style={{ flex: 1, padding: '10px 0', border: 'none', borderRadius: 10, fontWeight: 700, cursor: 'pointer', background: filter === k ? G : '#e8efe8', color: filter === k ? '#fff' : '#555' }}>{l}</button>
           ))}
         </div>
-        {shown.length === 0 && <p style={{ color: '#888', textAlign: 'center' }}>Nothing here.</p>}
-        {shown.map(b => <Row key={b.id} b={b} reload={load} />)}
+        {filter === 'dash' && <AdminDashboard rows={rows} />}
+        {filter !== 'dash' && shown.length === 0 && <p style={{ color: '#888', textAlign: 'center' }}>Nothing here.</p>}
+        {filter !== 'dash' && shown.map(b => <Row key={b.id} b={b} reload={load} />)}
       </div>
     </section>
   );
