@@ -21,9 +21,9 @@ export async function createHubSpotContact(leadData) {
       }),
     });
     const data = await res.json();
-    return data.contactId || null;
+    return { contactId: data.contactId || null, dealId: data.dealId || null };
   } catch (err) {
     console.error('HubSpot error:', err);
-    return null;
+    return { contactId: null, dealId: null };
   }
 }
