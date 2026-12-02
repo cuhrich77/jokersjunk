@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ITEMS, CATEGORIES, SECTION_COLORS, SECTION_NAMES, PRICING, TRAILER_YARDS,
+  ITEMS, CATEGORIES, EXTRA_LABOR, SECTION_COLORS, SECTION_NAMES, PRICING, TRAILER_YARDS,
   buildEstimate, saveEstimate, money,
 } from '../lib/estimate';
 
@@ -19,9 +19,10 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
   const [qty, setQty] = useState({});
   const [fills, setFills] = useState([0, 0, 0, 0]);
   const [cat, setCat] = useState(CATEGORIES[0].id);
+  const [extras, setExtras] = useState([]);
   const navigate = useNavigate();
 
-  const est = useMemo(() => buildEstimate({ mode, qty, fills }), [mode, qty, fills]);
+  const est = useMemo(() => buildEstimate({ mode, qty, fills, extras }), [mode, qty, fills, extras]);
   const empty = est.fraction <= 0;
   const itemCount = Object.values(qty).reduce((a, b) => a + b, 0);
 
@@ -31,7 +32,8 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
     if (m === 'sections' && mode === 'items') setFills(est.fills.map((f) => Math.round(f * 4) / 4));
     setMode(m);
   };
-  const clear = () => { setQty({}); setFills([0, 0, 0, 0]); };
+  const clear = () => { setQty({}); setFills([0, 0, 0, 0]); setExtras([]); };
+  const toggleExtra = (id) => setExtras((e) => (e.includes(id) ? e.filter((x) => x !== id) : [...e, id]));
   const book = () => {
     if (empty) return;
     if (onBook) return onBook(est);
@@ -115,6 +117,16 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
           {!empty && <button type="button" onClick={clear} style={{ ...linkBtn, marginTop: 8 }}>Reset</button>}
         </>
       )}
+
+      <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1.5px solid #eee' }}>
+        <div style={{ fontWeight: 700, fontSize: '.92rem', marginBottom: 4 }}>Any of these? <span style={{ fontWeight: 400, color: '#888' }}>(adds crew time)</span></div>
+        {EXTRA_LABOR.map((x) => (
+          <label key={x.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', cursor: 'pointer', fontSize: '.9rem', color: '#444' }}>
+            <input type="checkbox" checked={extras.includes(x.id)} onChange={() => toggleExtra(x.id)} style={{ width: 18, height: 18, accentColor: G }} />
+            {x.label}
+          </label>
+        ))}
+      </div>
     </div>
   );
 
@@ -149,6 +161,9 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
           <div style={{ fontSize: '.9rem', color: '#555' }}>
             About <strong>{est.sizeLabel}</strong> · {est.yards.toFixed(1)} of {TRAILER_YARDS.toFixed(1)} cu yd
           </div>
+          {est.laborCost > 0 && (
+            <div style={{ marginTop: 6, fontSize: '.85rem', color: '#555' }}>Includes {money(est.laborCost)} for extra crew time</div>
+          )}
           {est.overflow && (
             <div style={{ marginTop: 8, fontSize: '.85rem', color: P, fontWeight: 600 }}>🚛🚛 That's more than one trailer. We'll make extra trips, and it's priced in.</div>
           )}
@@ -168,6 +183,7 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
         background: empty ? '#e8e8e8' : G, color: empty ? '#999' : '#fff', fontFamily: cond, fontSize: '1.2rem', fontWeight: 700,
       }}>{bookLabel}</button>
       <p style={{ fontSize: '.78rem', color: '#888', lineHeight: 1.5, marginTop: 10, textAlign: 'center' }}>
+        Big cleanout or hoarder job? Ask about hourly crew service: {money(PRICING.crewRate)}/hr, {PRICING.hourlyMinHours}-hour minimum.<br />
         Estimates are based on how much space your items take in our 7×14 trailer. We confirm your final price on site before we lift a thing.
         Heavy materials (concrete, dirt, roofing) are priced by weight.
       </p>

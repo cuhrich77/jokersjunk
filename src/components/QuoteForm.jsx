@@ -7,7 +7,7 @@ import { loadEstimate, saveEstimate, clearEstimate, money, PRICING } from '../li
 const SERVICES = [
   'Furniture Removal','Home / Estate Cleanout','Appliance Removal',
   'Yard Waste Removal','Construction Debris','Commercial Junk Removal',
-  'Electronics / E-Waste','Scrap Metal','Multiple / Other'
+  'Electronics / E-Waste','Scrap Metal','Hourly Crew / Big Cleanout','Multiple / Other'
 ];
 
 const TIME_SLOTS = [

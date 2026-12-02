@@ -5,7 +5,17 @@ export const PRICING = {
   fullLoad: 650,      // full 7x14 trailer
   minimum: 99,        // minimum pickup
   increments: 8,      // bill in 1/8-load steps
+  crewRate: 110,      // 2-person crew + trailer, per hour (extra labor and hourly jobs). Local market is ~$85-$135.
+  hourlyMinHours: 2,  // minimum for hourly jobs
 };
+
+// Things that add crew time on top of the volume price. hours x crewRate gets added to the estimate.
+export const EXTRA_LABOR = [
+  { id: 'stairs', label: 'Stairs (carrying up or down)', hours: 0.25 },
+  { id: 'longcarry', label: 'Long carry (over ~75 ft to the trailer)', hours: 0.25 },
+  { id: 'heavy', label: 'Heavy / awkward item (safe, piano, hot tub)', hours: 0.5 },
+  { id: 'sorting', label: 'Sorting through items or packing help', hours: 1 },
+];
 
 // 7' x 14' dump trailer with 4' sides
 export const TRAILER = { lengthFt: 14, widthFt: 7, heightFt: 4 };
@@ -79,7 +89,7 @@ export function fractionLabel(f) {
 }
 
 // mode 'items': qty = { itemId: count }; mode 'sections': fills = [0..1] x4
-export function buildEstimate({ mode, qty = {}, fills = [0, 0, 0, 0] }) {
+export function buildEstimate({ mode, qty = {}, fills = [0, 0, 0, 0], extras = [] }) {
   let cuft, secFills;
   const chosen = ITEMS.filter((i) => qty[i.id] > 0).map((i) => ({ name: i.name, qty: qty[i.id] }));
   if (mode === 'items') {
@@ -91,8 +101,11 @@ export function buildEstimate({ mode, qty = {}, fills = [0, 0, 0, 0] }) {
   }
   const fraction = cuft / TRAILER_CUFT;
   // Range: priced load up to one 1/8 step higher, since loads tend to run bigger than expected.
-  const low = priceForFraction(fraction);
-  const high = fraction > 0 ? priceForFraction(fraction + 1 / PRICING.increments) : 0;
+  const chosenExtras = EXTRA_LABOR.filter((x) => extras.includes(x.id));
+  const laborHours = chosenExtras.reduce((a, x) => a + x.hours, 0);
+  const laborCost = fraction > 0 ? Math.round((laborHours * PRICING.crewRate) / 5) * 5 : 0;
+  const low = priceForFraction(fraction) + laborCost;
+  const high = fraction > 0 ? priceForFraction(fraction + 1 / PRICING.increments) + laborCost : 0;
   const yards = cuft / 27;
   const est = {
     mode,
@@ -105,6 +118,9 @@ export function buildEstimate({ mode, qty = {}, fills = [0, 0, 0, 0] }) {
     high,
     sizeLabel: fractionLabel(fraction),
     items: mode === 'items' ? chosen : [],
+    extras: chosenExtras.map((x) => x.label),
+    laborHours,
+    laborCost,
     createdAt: Date.now(),
   };
   est.summary = estimateSummary(est);
@@ -116,7 +132,8 @@ export function estimateSummary(est) {
   const what = est.items.length
     ? est.items.map((i) => `${i.name} x${i.qty}`).join(', ')
     : est.fills.map((f, k) => `${SECTION_NAMES[k]} ${Math.round(f * 100)}%`).join(', ');
-  return `${money(est.low)}–${money(est.high)} · ${est.sizeLabel} (~${est.yards.toFixed(1)} cu yd) · ${what}`;
+  const labor = est.laborCost ? ` · incl. ${money(est.laborCost)} extra labor (${est.extras.join(', ')})` : '';
+  return `${money(est.low)}–${money(est.high)} · ${est.sizeLabel} (~${est.yards.toFixed(1)} cu yd) · ${what}${labor}`;
 }
 
 // Hand the estimate from the /pricing page to the booking form
