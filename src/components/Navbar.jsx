@@ -78,7 +78,7 @@ export default function Navbar() {
         {/* Desktop CTA cluster */}
         <div className="nav-cta-desktop" style={{ display: 'flex', alignItems: 'center', gap: 18, flexShrink: 0 }}>
           <a href="tel:9043341521" style={{ fontWeight: 800, color: '#2d7a3a', textDecoration: 'none', fontSize: '1.05rem' }}>
-            📞 (904) 334-1521
+            📞 Call Today (904) 334-1521
           </a>
           <Link to={user ? '/account' : '/contact'} style={{
             background: '#7b2d8b', color: '#fff', fontWeight: 700, textDecoration: 'none',
@@ -87,6 +87,12 @@ export default function Navbar() {
             Book Now
           </Link>
         </div>
+
+        {/* Call button (mobile, always visible) */}
+        <a href="tel:9043341521" className="call-mobile" style={{
+          display: 'none', alignItems: 'center', background: '#2d7a3a', color: '#fff', fontWeight: 800,
+          textDecoration: 'none', padding: '8px 12px', borderRadius: 8, fontSize: '.85rem', whiteSpace: 'nowrap', marginLeft: 'auto', marginRight: 8,
+        }}>📞 Call Today</a>
 
         {/* Hamburger (mobile) */}
         <button className="hamburger" onClick={() => setMenuOpen(!menuOpen)} style={{
@@ -123,7 +129,7 @@ export default function Navbar() {
             )}
           </div>
           <Link to={user ? '/account' : '/contact'} style={{ marginTop: 10, textAlign: 'center', background: '#7b2d8b', color: '#fff', fontWeight: 700, textDecoration: 'none', padding: '12px 0', borderRadius: 8 }}>📦 Book Now</Link>
-          <a href="tel:9043341521" style={{ textAlign: 'center', fontWeight: 700, color: '#2d7a3a', padding: '10px 0', textDecoration: 'none' }}>📞 (904) 334-1521</a>
+          <a href="tel:9043341521" style={{ textAlign: 'center', fontWeight: 700, color: '#2d7a3a', padding: '10px 0', textDecoration: 'none' }}>📞 Call Today (904) 334-1521</a>
         </div>
       )}
 
@@ -132,6 +138,7 @@ export default function Navbar() {
           .nav-links-desktop { display: none !important; }
           .nav-cta-desktop { display: none !important; }
           .hamburger { display: flex !important; }
+          .call-mobile { display: flex !important; }
           .strip-area { font-size: .72rem; }
         }
       `}</style>
