@@ -16,6 +16,7 @@ const FAQ = [
   { q: 'Is the online estimate my final price?', a: 'It\'s a close range based on what you tell us. When our crew arrives, we look at the load and confirm your exact price before we start. You approve it first, with no surprises.' },
   { q: 'Is there a minimum charge?', a: `Yes. Our minimum pickup is ${money(PRICING.minimum)}, which covers most single-item jobs.` },
   { q: 'What\'s included?', a: 'Everything: the crew, loading from anywhere on your property, hauling, disposal fees, donating and recycling what we can, and sweeping up when we\'re done.' },
+  { q: 'Do you ever charge by the hour?', a: `Most jobs are priced by volume with labor included. For big cleanouts, hoarder situations, or jobs that need a lot of sorting, we also offer hourly crew service: ${money(PRICING.crewRate)} per hour for a 2-person crew and trailer, with a ${PRICING.hourlyMinHours}-hour minimum. Stairs, long carries, and very heavy items add a little crew time to a volume price, and the estimator shows it before you book.` },
   { q: 'Do you charge by weight?', a: 'Only for heavy materials like concrete, dirt, brick, tile and roofing shingles, since they fill the trailer\'s weight limit before its space. Call us for a quick quote on those.' },
 ];
 
@@ -46,6 +47,11 @@ export default function Pricing() {
             <div className="tag">Price List</div>
             <h2 className="section-title">Simple Trailer-Load Pricing</h2>
             <p className="section-sub" style={{ margin: '0 auto' }}>Labor, hauling and disposal included. No hidden fees.</p>
+          </div>
+          <div style={{ maxWidth: 720, margin: '0 auto 28px', background: '#fff', borderRadius: 18, border: '2px solid #2d7a3a', padding: '20px 24px', textAlign: 'center' }}>
+            <div style={{ fontSize: '.85rem', fontWeight: 700, color: '#555', textTransform: 'uppercase', letterSpacing: '.04em' }}>Hourly crew service</div>
+            <div style={{ fontFamily: 'Barlow Condensed,sans-serif', fontSize: '2.4rem', fontWeight: 900, color: '#2d7a3a', lineHeight: 1.1, margin: '6px 0' }}>{money(PRICING.crewRate)}/hr</div>
+            <div style={{ fontSize: '.9rem', color: '#666', lineHeight: 1.5 }}>2-person crew and trailer · {PRICING.hourlyMinHours}-hour minimum · Best for big cleanouts, hoarder jobs, and sorting</div>
           </div>
           <div className="tier-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 16 }}>
             {TIERS.map((t, i) => (
