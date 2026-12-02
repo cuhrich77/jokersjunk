@@ -7,6 +7,8 @@ export const PRICING = {
   increments: 8,      // bill in 1/8-load steps
   crewRate: 110,      // 2-person crew + trailer, per hour (extra labor and hourly jobs). Local market is ~$85-$135.
   hourlyMinHours: 2,  // minimum for hourly jobs
+  curbDiscount: 0.15, // off the volume price when everything is bagged/boxed and waiting at the curb or driveway
+  curbMinimum: 79,    // curbside jobs never price below this
 };
 
 // Things that add crew time on top of the volume price. hours x crewRate gets added to the estimate.
@@ -89,7 +91,7 @@ export function fractionLabel(f) {
 }
 
 // mode 'items': qty = { itemId: count }; mode 'sections': fills = [0..1] x4
-export function buildEstimate({ mode, qty = {}, fills = [0, 0, 0, 0], extras = [] }) {
+export function buildEstimate({ mode, qty = {}, fills = [0, 0, 0, 0], extras = [], curbside = false }) {
   let cuft, secFills;
   const chosen = ITEMS.filter((i) => qty[i.id] > 0).map((i) => ({ name: i.name, qty: qty[i.id] }));
   if (mode === 'items') {
@@ -101,11 +103,17 @@ export function buildEstimate({ mode, qty = {}, fills = [0, 0, 0, 0], extras = [
   }
   const fraction = cuft / TRAILER_CUFT;
   // Range: priced load up to one 1/8 step higher, since loads tend to run bigger than expected.
-  const chosenExtras = EXTRA_LABOR.filter((x) => extras.includes(x.id));
+  // Curbside: everything is already out front, so no stairs/long carry/sorting time and a discount on the volume price.
+  const useCurb = !!curbside && fraction > 0;
+  const chosenExtras = useCurb ? [] : EXTRA_LABOR.filter((x) => extras.includes(x.id));
   const laborHours = chosenExtras.reduce((a, x) => a + x.hours, 0);
   const laborCost = fraction > 0 ? Math.round((laborHours * PRICING.crewRate) / 5) * 5 : 0;
-  const low = priceForFraction(fraction) + laborCost;
-  const high = fraction > 0 ? priceForFraction(fraction + 1 / PRICING.increments) + laborCost : 0;
+  const curbPrice = (p) => Math.min(p, Math.max(PRICING.curbMinimum, Math.round((p * (1 - PRICING.curbDiscount)) / 5) * 5));
+  const baseLow = priceForFraction(fraction);
+  const baseHigh = fraction > 0 ? priceForFraction(fraction + 1 / PRICING.increments) : 0;
+  const low = (useCurb ? curbPrice(baseLow) : baseLow) + laborCost;
+  const high = (useCurb ? curbPrice(baseHigh) : baseHigh) + laborCost;
+  const curbSavings = useCurb ? baseLow - curbPrice(baseLow) : 0;
   const yards = cuft / 27;
   const est = {
     mode,
@@ -121,6 +129,8 @@ export function buildEstimate({ mode, qty = {}, fills = [0, 0, 0, 0], extras = [
     extras: chosenExtras.map((x) => x.label),
     laborHours,
     laborCost,
+    curbside: useCurb,
+    curbSavings,
     createdAt: Date.now(),
   };
   est.summary = estimateSummary(est);
@@ -133,7 +143,8 @@ export function estimateSummary(est) {
     ? est.items.map((i) => `${i.name} x${i.qty}`).join(', ')
     : est.fills.map((f, k) => `${SECTION_NAMES[k]} ${Math.round(f * 100)}%`).join(', ');
   const labor = est.laborCost ? ` · incl. ${money(est.laborCost)} extra labor (${est.extras.join(', ')})` : '';
-  return `${money(est.low)}–${money(est.high)} · ${est.sizeLabel} (~${est.yards.toFixed(1)} cu yd) · ${what}${labor}`;
+  const curb = est.curbside ? ' · CURBSIDE (bagged/at curb) discount applied' : '';
+  return `${money(est.low)}–${money(est.high)} · ${est.sizeLabel} (~${est.yards.toFixed(1)} cu yd) · ${what}${labor}${curb}`;
 }
 
 // Hand the estimate from the /pricing page to the booking form

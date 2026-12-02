@@ -20,9 +20,10 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
   const [fills, setFills] = useState([0, 0, 0, 0]);
   const [cat, setCat] = useState(CATEGORIES[0].id);
   const [extras, setExtras] = useState([]);
+  const [curbside, setCurbside] = useState(false);
   const navigate = useNavigate();
 
-  const est = useMemo(() => buildEstimate({ mode, qty, fills, extras }), [mode, qty, fills, extras]);
+  const est = useMemo(() => buildEstimate({ mode, qty, fills, extras, curbside }), [mode, qty, fills, extras, curbside]);
   const empty = est.fraction <= 0;
   const itemCount = Object.values(qty).reduce((a, b) => a + b, 0);
 
@@ -32,7 +33,7 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
     if (m === 'sections' && mode === 'items') setFills(est.fills.map((f) => Math.round(f * 4) / 4));
     setMode(m);
   };
-  const clear = () => { setQty({}); setFills([0, 0, 0, 0]); setExtras([]); };
+  const clear = () => { setQty({}); setFills([0, 0, 0, 0]); setExtras([]); setCurbside(false); };
   const toggleExtra = (id) => setExtras((e) => (e.includes(id) ? e.filter((x) => x !== id) : [...e, id]));
   const book = () => {
     if (empty) return;
@@ -118,11 +119,19 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
         </>
       )}
 
-      <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1.5px solid #eee' }}>
+      <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginTop: 18, padding: 12, borderRadius: 12, cursor: 'pointer', background: curbside ? '#e6f4ea' : '#f6f9f6', border: '2px solid ' + (curbside ? G : '#e1ebe1') }}>
+        <input type="checkbox" checked={curbside} onChange={(e) => setCurbside(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2, accentColor: G }} />
+        <span style={{ fontSize: '.9rem', color: '#333', lineHeight: 1.4 }}>
+          <strong>Everything is bagged, boxed, or stacked at the curb or driveway</strong>
+          <span style={{ display: 'block', color: G, fontWeight: 700 }}>Save {Math.round(PRICING.curbDiscount * 100)}%</span>
+        </span>
+      </label>
+
+      <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1.5px solid #eee', opacity: curbside ? 0.45 : 1 }}>
         <div style={{ fontWeight: 700, fontSize: '.92rem', marginBottom: 4 }}>Any of these? <span style={{ fontWeight: 400, color: '#888' }}>(adds crew time)</span></div>
         {EXTRA_LABOR.map((x) => (
           <label key={x.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', cursor: 'pointer', fontSize: '.9rem', color: '#444' }}>
-            <input type="checkbox" checked={extras.includes(x.id)} onChange={() => toggleExtra(x.id)} style={{ width: 18, height: 18, accentColor: G }} />
+            <input type="checkbox" disabled={curbside} checked={extras.includes(x.id)} onChange={() => toggleExtra(x.id)} style={{ width: 18, height: 18, accentColor: G }} />
             {x.label}
           </label>
         ))}
@@ -161,6 +170,9 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
           <div style={{ fontSize: '.9rem', color: '#555' }}>
             About <strong>{est.sizeLabel}</strong> · {est.yards.toFixed(1)} of {TRAILER_YARDS.toFixed(1)} cu yd
           </div>
+          {est.curbside && est.curbSavings > 0 && (
+            <div style={{ marginTop: 6, fontSize: '.85rem', color: G, fontWeight: 700 }}>🎉 Curbside discount applied, saving you about {money(est.curbSavings)}</div>
+          )}
           {est.laborCost > 0 && (
             <div style={{ marginTop: 6, fontSize: '.85rem', color: '#555' }}>Includes {money(est.laborCost)} for extra crew time</div>
           )}
@@ -184,7 +196,7 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
       }}>{bookLabel}</button>
       <p style={{ fontSize: '.78rem', color: '#888', lineHeight: 1.5, marginTop: 10, textAlign: 'center' }}>
         Big cleanout or hoarder job? Ask about hourly crew service: {money(PRICING.crewRate)}/hr, {PRICING.hourlyMinHours}-hour minimum.<br />
-        Estimates are based on how much space your items take in our 7×14 trailer. We confirm your final price on site before we lift a thing.
+        Estimates are based on how much space your items take in our 7×14 trailer. We confirm your final price on site before we lift a thing. The curbside discount applies when everything is out front and ready to load.
         Heavy materials (concrete, dirt, roofing) are priced by weight.
       </p>
     </div>
