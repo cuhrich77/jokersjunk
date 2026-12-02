@@ -63,7 +63,7 @@ function Row({ b, reload }) {
       <div onClick={() => setOpen(!open)} style={{ padding: 14, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', gap: 8 }}>
         <div>
           <strong style={{ color: G }}>{b.booking_number || '—'}</strong> <span style={{ color: '#333' }}>{b.first_name} {b.last_name}</span>
-          <div style={{ fontSize: '.82rem', color: '#777' }}>{b.service_type} · {b.scheduled_for}</div>
+          <div style={{ fontSize: '.82rem', color: '#777' }}>{b.service_type} · {b.scheduled_for}{Array.isArray(b.photo_urls) && b.photo_urls.length > 0 ? ` · 📷 ${b.photo_urls.length}` : ''}</div>
         </div>
         <div style={{ textAlign: 'right', fontSize: '.8rem', fontWeight: 700, color: chip }}>
           {b.status}{b.final_price != null ? <div>${Number(b.final_price).toFixed(2)}</div> : null}
@@ -75,6 +75,19 @@ function Row({ b, reload }) {
             <a href={'tel:' + tel} style={{ color: G, fontWeight: 700 }}>{b.phone}</a> · {b.email || 'no email'}<br />📍 {b.address}<br />
             {b.estimate_summary && <>💰 {b.estimate_summary}<br /></>}{b.message && <>📝 {b.message}</>}
           </div>
+          {Array.isArray(b.photo_urls) && b.photo_urls.length > 0 && (
+            <>
+              <div style={lbl}>PHOTOS ({b.photo_urls.length})</div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+                {b.photo_urls.map((u, i) => (
+                  <a key={i} href={u} target="_blank" rel="noreferrer">
+                    <img src={u} alt={`Customer photo ${i + 1}`} loading="lazy"
+                      style={{ width: 88, height: 88, objectFit: 'cover', borderRadius: 8, border: '2px solid #e8e8e8', display: 'block' }} />
+                  </a>
+                ))}
+              </div>
+            </>
+          )}
           <div style={lbl}>STATUS</div>
           <select value={b.status} disabled={busy} onChange={e => run(save({ status: e.target.value }))} style={inputStyle}>
             {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
