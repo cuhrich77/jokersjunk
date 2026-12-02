@@ -292,9 +292,11 @@ export default function QuoteForm({ compact = false, prefill = null }) {
       const estNote   = estimate ? ' | Online estimate: ' + estimate.summary : '';
 
       const bookingNo = await getBookingNumber();
-      await createHubSpotContact({ ...form, bookingNumber: bookingNo });
+      const hs = await createHubSpotContact({ ...form, bookingNumber: bookingNo });
       const { error } = await saveLead({
         bookingNumber: bookingNo,
+        hubspotContactId: hs.contactId,
+        hubspotDealId: hs.dealId,
         firstName:    form.firstName,
         lastName:     form.lastName,
         phone:        form.phone,

@@ -39,6 +39,8 @@ function Row({ b, reload }) {
     const { error } = await updateLead(b.id, fields);
     if (error) throw new Error(error.message);
     toast.success('Saved');
+    // Keep the HubSpot deal stage in step (best effort, never blocks)
+    if ('status' in fields) callApi('/api/hubspot-sync', { leadId: b.id }).catch(() => {});
   };
   const needPrice = () => { if (price === '' || isNaN(Number(price))) throw new Error('Enter the final price first'); };
 

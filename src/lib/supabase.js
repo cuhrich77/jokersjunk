@@ -50,11 +50,19 @@ export async function saveLead(leadData) {
     customer_type: leadData.customerType || '',
     photo_urls: leadData.photoUrls || [],
     booking_number: leadData.bookingNumber || null,
+    hubspot_contact_id: leadData.hubspotContactId || null,
+    hubspot_deal_id: leadData.hubspotDealId || null,
     ...estimateColumns(leadData.estimate),
   };
 
   // No .select() after insert: anon users can't read leads back (RLS).
   let { error } = await supabase.from('leads').insert([full]);
+
+  // If the HubSpot columns haven't been added yet, retry without them before falling back further.
+  if (error && (error.code === 'PGRST204' || error.code === '42703') && /hubspot/i.test(error.message || '')) {
+    const { hubspot_contact_id, hubspot_deal_id, ...rest } = full;
+    ({ error } = await supabase.from('leads').insert([rest]));
+  }
 
   // If the migration hasn't been run yet, the new columns don't exist.
   // Fall back to the old shape so bookings never break; the estimate and photos
