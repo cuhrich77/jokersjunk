@@ -92,7 +92,7 @@ export default function Home() {
               <div key={s.n} style={{textAlign:'center',padding:0,overflow:'hidden',borderRadius:20,border:'2px solid #e8e8e8',position:'relative',transition:'all .3s',background:'#fff'}}
                 onMouseEnter={e=>{e.currentTarget.style.borderColor='#2d7a3a';e.currentTarget.style.transform='translateY(-6px)';}}
                 onMouseLeave={e=>{e.currentTarget.style.borderColor='#e8e8e8';e.currentTarget.style.transform='translateY(0)';}}>
-                <div style={{position:'absolute',top:-20,left:'50%',transform:'translateX(-50%)',width:40,height:40,background:'#2d7a3a',color:'#fff',borderRadius:'50%',fontFamily:'Barlow Condensed,sans-serif',fontSize:'1.2rem',fontWeight:900,display:'flex',alignItems:'center',justifyContent:'center'}}>{s.n}</div>
+                <div style={{position:'absolute',top:14,left:14,zIndex:2,width:44,height:44,background:'#2d7a3a',color:'#fff',border:'3px solid #fff',boxShadow:'0 4px 12px rgba(0,0,0,.25)',borderRadius:'50%',fontFamily:'Barlow Condensed,sans-serif',fontSize:'1.4rem',fontWeight:900,display:'flex',alignItems:'center',justifyContent:'center'}}>{s.n}</div>
                 <StepArt n={s.n} />
                 <div style={{padding:'24px 28px 32px'}}>
                   <h3 style={{fontSize:'1.4rem',marginBottom:12}}>{s.title}</h3>
