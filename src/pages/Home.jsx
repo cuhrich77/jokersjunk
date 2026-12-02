@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import QuoteForm from '../components/QuoteForm';
+import StepArt from '../components/StepArt';
 import { PRICING, money } from '../lib/estimate';
 
 const STATS = [{val:'Locally Owned',lbl:'St. Augustine, FL'},{val:'Same Day',lbl:'Service Available'},{val:'100%',lbl:'Satisfaction Guaranteed'},{val:'Eco-Friendly',lbl:'We Donate & Recycle'}];
@@ -88,13 +89,15 @@ export default function Home() {
           </div>
           <div className="steps-grid" style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:32}}>
             {STEPS.map(s=>(
-              <div key={s.n} style={{textAlign:'center',padding:'48px 32px 36px',borderRadius:20,border:'2px solid #e8e8e8',position:'relative',transition:'all .3s'}}
+              <div key={s.n} style={{textAlign:'center',padding:0,overflow:'hidden',borderRadius:20,border:'2px solid #e8e8e8',position:'relative',transition:'all .3s',background:'#fff'}}
                 onMouseEnter={e=>{e.currentTarget.style.borderColor='#2d7a3a';e.currentTarget.style.transform='translateY(-6px)';}}
                 onMouseLeave={e=>{e.currentTarget.style.borderColor='#e8e8e8';e.currentTarget.style.transform='translateY(0)';}}>
                 <div style={{position:'absolute',top:-20,left:'50%',transform:'translateX(-50%)',width:40,height:40,background:'#2d7a3a',color:'#fff',borderRadius:'50%',fontFamily:'Barlow Condensed,sans-serif',fontSize:'1.2rem',fontWeight:900,display:'flex',alignItems:'center',justifyContent:'center'}}>{s.n}</div>
-                <div style={{fontSize:'3rem',marginBottom:20}}>{s.icon}</div>
-                <h3 style={{fontSize:'1.4rem',marginBottom:12}}>{s.title}</h3>
-                <p style={{color:'#555',lineHeight:1.7,fontSize:'.95rem'}}>{s.desc}</p>
+                <StepArt n={s.n} />
+                <div style={{padding:'24px 28px 32px'}}>
+                  <h3 style={{fontSize:'1.4rem',marginBottom:12}}>{s.title}</h3>
+                  <p style={{color:'#555',lineHeight:1.7,fontSize:'.95rem'}}>{s.desc}</p>
+                </div>
               </div>
             ))}
           </div>
