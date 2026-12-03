@@ -23,6 +23,7 @@ const SERVICE_ZIPS = new Set([
   '32092',                      // World Golf Village
   '32084','32086','32080','32081','32082', // St. Augustine / Ponte Vedra area
   '32033',                      // Elkton
+  '32177','32178',              // Palatka
 ]);
 const G  = '#2d7a3a';
 const P  = '#7b2d8b';
@@ -420,7 +421,7 @@ export default function QuoteForm({ compact = false, prefill = null }) {
               <div style={{color:G,fontSize:'.85rem',fontWeight:600,marginTop:6}}>✅ We serve your area!</div>
             )}
             {form.zip.length>=5 && !SERVICE_ZIPS.has(form.zip) && (
-              <div style={{color:'#dc2626',fontSize:'.85rem',fontWeight:600,marginTop:6}}>❌ Sorry, we don't serve this ZIP. We cover St. Augustine, Ponte Vedra, World Golf Village, Fruit Cove and parts of Jacksonville. Give us a call at (904) 334-1521 if you're close!</div>
+              <div style={{color:'#dc2626',fontSize:'.85rem',fontWeight:600,marginTop:6}}>❌ Sorry, we don't serve this ZIP. We cover St. Augustine, Ponte Vedra, World Golf Village, Fruit Cove, Palatka and parts of Jacksonville. Give us a call at (904) 334-1521 if you're close!</div>
             )}
           </div>
           <div style={{marginBottom:24}}>
