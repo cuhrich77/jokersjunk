@@ -38,7 +38,7 @@ export default function Home() {
               <span style={{color:'#f2c744'}}>Gone Today.</span>
             </h1>
             <p style={{fontSize:'1.1rem',color:'#e5e5e5',lineHeight:1.7,marginBottom:32,maxWidth:480}}>
-              Same-day pickup across St. Augustine, Jacksonville, Palatka and all of Northeast Florida. Furniture, appliances, yard waste, full cleanouts and more.
+              Same-day pickup across St. Augustine, Ponte Vedra, Fruit Cove, Jacksonville and Palatka. Furniture, appliances, yard waste, full cleanouts and more.
             </p>
             <div style={{display:'flex',gap:16,flexWrap:'wrap',marginBottom:32}}>
               <Link to="/contact" className="btn btn-primary">📦 Get Free Quote</Link>

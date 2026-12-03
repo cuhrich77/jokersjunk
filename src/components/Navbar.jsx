@@ -31,7 +31,7 @@ export default function Navbar() {
       <div style={{ background: '#2d7a3a', color: '#fff', fontSize: '.82rem' }}>
         <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 24px', gap: 12 }}>
           <span className="strip-area" style={{ fontWeight: 500, opacity: .95 }}>
-            Serving Northeast Florida — St. Augustine • Jacksonville • Palatka
+            Serving Northeast Florida — St. Augustine • Ponte Vedra • Jacksonville • Palatka
           </span>
           <span style={{ display: 'flex', gap: 16, alignItems: 'center', whiteSpace: 'nowrap' }}>
             {user ? (
