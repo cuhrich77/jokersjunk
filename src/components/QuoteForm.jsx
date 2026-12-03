@@ -541,6 +541,7 @@ export default function QuoteForm({ compact = false, prefill = null }) {
             <input id="quote-photo-input" type="file" accept="image/*" multiple onChange={addPhotos} style={{display:'none'}}/>
           </div>
 
+          <p style={{fontSize:'.74rem',color:'#999',lineHeight:1.5,margin:'0 0 12px'}}>By booking, you agree to receive text messages from Jokers Junk Removal about your appointment (reminders and arrival updates). Msg &amp; data rates may apply. Reply STOP to opt out.</p>
           <div style={{display:'flex',gap:12}}>
             <button onClick={()=>setStep(2)} style={back}>← Back</button>
             <button onClick={handleSubmit} disabled={!canSubmit||submitting} style={{...(canSubmit&&!submitting?btnOn:btnOff),flex:2}}>

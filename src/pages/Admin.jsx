@@ -50,6 +50,10 @@ function Row({ b, reload }) {
     if (b.email) { await callApi('/api/send-invoice', { leadId: b.id, kind: 'invoice' }); toast.success('Invoice emailed'); }
     else toast('No customer email on file, so nothing was emailed.');
   });
+  const text = kind => run(async () => {
+    await callApi('/api/send-sms', { leadId: b.id, kind });
+    toast.success(kind === 'onmyway' ? 'Texted: on the way' : 'Reminder texted');
+  });
   const paid = () => run(async () => {
     needPrice();
     await save({ final_price: Number(price), status: 'paid', paid_at: new Date().toISOString(), payment_method: method, invoice_id: invNo, admin_notes: notes })();
@@ -88,6 +92,10 @@ function Row({ b, reload }) {
               </div>
             </>
           )}
+          <div style={{ display: 'flex', gap: 8, margin: '4px 0 8px' }}>
+            <button disabled={busy || !tel} onClick={() => text('onmyway')} style={{ ...btnStyle, marginTop: 0, background: '#fff', color: G, border: '2px solid ' + G, fontSize: '.8rem', padding: '9px 0' }}>💬 Text: on my way</button>
+            <button disabled={busy || !tel} onClick={() => text('reminder')} style={{ ...btnStyle, marginTop: 0, background: '#fff', color: P, border: '2px solid ' + P, fontSize: '.8rem', padding: '9px 0' }}>⏰ Text reminder</button>
+          </div>
           <div style={lbl}>STATUS</div>
           <select value={b.status} disabled={busy} onChange={e => run(save({ status: e.target.value }))} style={inputStyle}>
             {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
