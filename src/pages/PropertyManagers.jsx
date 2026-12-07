@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { saveLead } from '../lib/supabase';
+import { track } from '../components/Analytics';
 import { btnStyle, G, P, inputStyle } from '../components/AuthCard';
 
 const PERKS = [
@@ -43,6 +44,7 @@ export default function PropertyManagers() {
         body: JSON.stringify({ ...f, needs: needs.join(', ') }),
       });
       if (!res.ok) throw new Error('send failed');
+      track('generate_lead', { lead_type: 'property_manager' });
       setDone(true);
     } catch (e2) {
       console.error(e2);
