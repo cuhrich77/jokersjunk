@@ -13,6 +13,7 @@ import SignIn from './pages/SignIn';
 import SignUp from './pages/SignUp';
 import Admin from './pages/Admin';
 import Account from './pages/Account';
+import PropertyManagers from './pages/PropertyManagers';
 import ResetPassword from './pages/ResetPassword';
 import { AuthProvider } from './lib/AuthContext';
 import './styles/global.css';
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="/signin" element={<SignIn />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="/account" element={<Account />} />
+          <Route path="/property-managers" element={<PropertyManagers />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/reset-password" element={<ResetPassword />} />
         </Routes>
