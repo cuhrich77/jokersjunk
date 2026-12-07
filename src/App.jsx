@@ -15,6 +15,7 @@ import Admin from './pages/Admin';
 import Account from './pages/Account';
 import PropertyManagers from './pages/PropertyManagers';
 import ResetPassword from './pages/ResetPassword';
+import Analytics from './components/Analytics';
 import { AuthProvider } from './lib/AuthContext';
 import './styles/global.css';
 
@@ -35,6 +36,7 @@ export default function App() {
           },
         }}
       />
+      <Analytics />
       <Navbar />
       <main>
         <Routes>

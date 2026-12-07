@@ -3,6 +3,7 @@ import { saveLead, getBookingNumber, supabase } from '../lib/supabase';
 import { createHubSpotContact } from '../lib/hubspot';
 import LoadEstimator from './LoadEstimator';
 import { loadEstimate, saveEstimate, clearEstimate, money, PRICING } from '../lib/estimate';
+import { track } from './Analytics';
 
 const SERVICES = [
   'Furniture Removal','Home / Estate Cleanout','Appliance Removal',
@@ -316,6 +317,7 @@ export default function QuoteForm({ compact = false, prefill = null }) {
       });
       clearEstimate();
       setBookingNumber(bookingNo);
+      track('generate_lead', { lead_type: 'booking', service: form.service });
       setSubmitted(true);
     } catch (err) {
       console.error(err);
