@@ -6,6 +6,7 @@ const LINKS = [
   { path: '/', label: 'Home' },
   { path: '/services', label: 'Services' },
   { path: '/pricing', label: 'Pricing' },
+  { path: '/property-managers', label: 'Property Managers' },
   { path: '/about', label: 'About' },
   { path: '/contact', label: 'Contact' },
 ];
@@ -62,7 +63,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop links */}
-        <div className="nav-links-desktop" style={{ display: 'flex', gap: 32, alignItems: 'center' }}>
+        <div className="nav-links-desktop" style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
           {LINKS.map(l => (
             <Link key={l.path} to={l.path} style={{
               fontSize: '1rem', fontWeight: 600, textDecoration: 'none',
@@ -134,7 +135,7 @@ export default function Navbar() {
       )}
 
       <style>{`
-        @media (max-width: 900px) {
+        @media (max-width: 1150px) {
           .nav-links-desktop { display: none !important; }
           .nav-cta-desktop { display: none !important; }
           .hamburger { display: flex !important; }
