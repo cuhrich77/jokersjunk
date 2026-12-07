@@ -27,6 +27,7 @@ export default function Footer() {
             <div style={{display:'flex',flexDirection:'column',gap:10}}>
               <Link to="/about" style={{color:'#999',fontSize:'.88rem'}}>About Us</Link>
               <Link to="/contact" style={{color:'#999',fontSize:'.88rem'}}>Contact</Link>
+              <Link to="/property-managers" style={{color:'#999',fontSize:'.88rem'}}>Property Managers</Link>
               <Link to="/" style={{color:'#999',fontSize:'.88rem'}}>Service Areas</Link>
             </div>
           </div>
