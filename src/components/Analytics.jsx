@@ -25,6 +25,21 @@ export default function Analytics() {
     window.gtag('config', GA_ID, { send_page_view: false });
   }, []);
 
+  // Count taps on any phone link (tel:) as a call lead. One listener covers every
+  // call button on the site, including ones added later. Staff pages are skipped.
+  useEffect(() => {
+    if (!valid) return;
+    const onClick = (e) => {
+      const link = e.target && e.target.closest && e.target.closest('a[href^="tel:"]');
+      if (!link) return;
+      const page = window.location.pathname;
+      if (page.startsWith('/admin')) return;
+      track('phone_call_click', { link_text: (link.textContent || '').trim().slice(0, 100), page_path: page, transport_type: 'beacon' });
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, []);
+
   // Single-page app: report each route change as a page view
   useEffect(() => {
     if (valid && window.gtag) window.gtag('event', 'page_view', { page_path: pathname, page_location: window.location.href });
