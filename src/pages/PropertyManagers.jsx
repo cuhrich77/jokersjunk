@@ -21,7 +21,8 @@ export default function PropertyManagers() {
   const [f, setF] = useState({ name: '', company: '', phone: '', email: '', properties: '', notes: '', website: '' });
   const [needs, setNeeds] = useState([]);
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
+  // '' = form showing, 'sent' = emailed to the owner, 'saved' = saved to the leads list but the email failed
+  const [done, setDone] = useState('');
   const [err, setErr] = useState('');
   const set = k => e => setF({ ...f, [k]: e.target.value });
   const toggle = u => setNeeds(n => (n.includes(u) ? n.filter(x => x !== u) : [...n, u]));
@@ -29,33 +30,44 @@ export default function PropertyManagers() {
   const submit = async e => {
     e.preventDefault();
     if (!f.name.trim() || !f.company.trim() || !f.phone.trim()) { setErr('Please fill in your name, company and phone.'); return; }
+    if (f.phone.replace(/\D/g, '').length < 10) { setErr('Please enter a phone number with area code, like (904) 555-0100.'); return; }
     setBusy(true); setErr('');
-    try {
-      const [first, ...rest] = f.name.trim().split(/\s+/);
-      const details = `Company: ${f.company} | Properties: ${f.properties || 'n/a'} | Needs: ${needs.join(', ') || 'n/a'}${f.notes ? ' | Notes: ' + f.notes : ''}`;
-      if (!f.website) {
-        await saveLead({
+
+    // 1) Save to the leads list. saveLead returns { error } instead of throwing.
+    let saved = false;
+    if (!f.website) {
+      try {
+        const [first, ...rest] = f.name.trim().split(/\s+/);
+        const details = `Company: ${f.company} | Properties: ${f.properties || 'n/a'} | Needs: ${needs.join(', ') || 'n/a'}${f.notes ? ' | Notes: ' + f.notes : ''}`;
+        const { error } = await saveLead({
           firstName: first, lastName: rest.join(' '), phone: f.phone, email: f.email,
           serviceType: 'Property Manager Account', customerType: 'commercial', message: details,
         });
-      }
+        saved = !error;
+      } catch (e2) { console.error('PM lead save failed:', e2); }
+    }
+
+    // 2) Email the owner. Sent even if the save failed, so the request still gets through.
+    let emailed = false;
+    try {
       const res = await fetch('/api/pm-apply', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...f, needs: needs.join(', ') }),
       });
-      if (!res.ok) throw new Error('send failed');
-      track('generate_lead', { lead_type: 'property_manager' });
-      setDone(true);
-    } catch (e2) {
-      console.error(e2);
-      setErr('Something went wrong. Please call us at (904) 334-1521.');
-    }
+      emailed = res.ok;
+    } catch (e2) { console.error('PM apply email failed:', e2); }
+
+    if (emailed || saved) track('generate_lead', { lead_type: 'property_manager' });
+    if (emailed) setDone('sent');
+    // Saved but no email: don't offer the form again (a resend would add a duplicate lead), ask them to call.
+    else if (saved) setDone('saved');
+    else setErr("We couldn't send your request just now. Please try again, or call or text us at (904) 334-1521.");
     setBusy(false);
   };
 
   return (
     <>
-      <div className="inner-hero">
+      <div className="inner-hero pm-hero">
         <div className="tag">Property Managers & Realtors</div>
         <h1>Cleanouts That Keep Your <span>Units Turning</span></h1>
         <p>One reliable crew for move-outs, evictions, estate cleanouts and listing prep across St. Johns County and Northeast Florida.</p>
@@ -68,7 +80,7 @@ export default function PropertyManagers() {
             <div className="tag">Why Managers Use Us</div>
             <h2 className="section-title">Built for repeat jobs</h2>
           </div>
-          <div className="services-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 24 }}>
+          <div className="pm-perks">
             {PERKS.map(p => (
               <div key={p.title} style={{ border: '1.5px solid #e8e8e8', borderRadius: 16, padding: 26, background: '#fff' }}>
                 <div style={{ fontSize: '2rem', marginBottom: 10 }}>{p.icon}</div>
@@ -92,7 +104,7 @@ export default function PropertyManagers() {
         </div>
       </section>
 
-      <section className="section" id="apply">
+      <section className="section pm-apply" id="apply">
         <div className="container" style={{ maxWidth: 560 }}>
           <div style={{ textAlign: 'center', marginBottom: 24 }}>
             <div className="tag">Get Started</div>
@@ -100,22 +112,28 @@ export default function PropertyManagers() {
             <p className="section-sub" style={{ margin: '0 auto' }}>We'll call you within one business day to talk through what you need. Just need a one-off pickup? <Link to="/contact" style={{ color: G, fontWeight: 600 }}>Get a regular quote</Link>.</p>
           </div>
 
-          {done ? (
+          {done === 'sent' ? (
             <div style={{ textAlign: 'center', background: '#f0f9f2', border: '1.5px solid rgba(45,122,58,.25)', borderRadius: 20, padding: 36 }}>
               <div style={{ fontSize: '3rem' }}>🤝</div>
               <h3 style={{ color: G, fontSize: '1.6rem', margin: '10px 0' }}>Thanks, we got it!</h3>
               <p style={{ color: '#555', lineHeight: 1.7 }}>We'll call you within one business day. Need something sooner? Call or text <a href="tel:9043341521" style={{ color: G, fontWeight: 700 }}>(904) 334-1521</a>.</p>
             </div>
+          ) : done === 'saved' ? (
+            <div role="alert" style={{ textAlign: 'center', background: '#fff8eb', border: '1.5px solid #f2c46d', borderRadius: 20, padding: 36 }}>
+              <div style={{ fontSize: '3rem' }}>📞</div>
+              <h3 style={{ color: '#8a5a00', fontSize: '1.6rem', margin: '10px 0' }}>Almost there, please give us a call</h3>
+              <p style={{ color: '#555', lineHeight: 1.7 }}>We saved your request, but our alert to the team didn't go through, so we might not see it right away. Please call or text <a href="tel:9043341521" style={{ color: G, fontWeight: 700 }}>(904) 334-1521</a> or email <a href="mailto:hello@jokersjunk.com" style={{ color: G, fontWeight: 700 }}>hello@jokersjunk.com</a> and we'll get you set up.</p>
+            </div>
           ) : (
             <form onSubmit={submit} style={{ background: '#fff', border: '1.5px solid #e8e8e8', borderRadius: 20, padding: 28, boxShadow: '0 8px 30px rgba(0,0,0,.06)' }}>
-              <label style={{ ...lbl, marginTop: 0 }}>Your name *</label>
-              <input value={f.name} onChange={set('name')} autoComplete="name" style={inputStyle} required />
-              <label style={lbl}>Company / brokerage *</label>
-              <input value={f.company} onChange={set('company')} autoComplete="organization" style={inputStyle} required />
-              <label style={lbl}>Phone *</label>
-              <input type="tel" value={f.phone} onChange={set('phone')} autoComplete="tel" placeholder="(904) 555-0100" style={inputStyle} required />
-              <label style={lbl}>Email</label>
-              <input type="email" value={f.email} onChange={set('email')} autoComplete="email" style={inputStyle} />
+              <label htmlFor="pm-name" style={{ ...lbl, marginTop: 0 }}>Your name *</label>
+              <input id="pm-name" value={f.name} onChange={set('name')} autoComplete="name" style={inputStyle} required />
+              <label htmlFor="pm-company" style={lbl}>Company / brokerage *</label>
+              <input id="pm-company" value={f.company} onChange={set('company')} autoComplete="organization" style={inputStyle} required />
+              <label htmlFor="pm-phone" style={lbl}>Phone *</label>
+              <input id="pm-phone" type="tel" value={f.phone} onChange={set('phone')} autoComplete="tel" placeholder="(904) 555-0100" inputMode="tel" style={inputStyle} required />
+              <label htmlFor="pm-email" style={lbl}>Email</label>
+              <input id="pm-email" type="email" value={f.email} onChange={set('email')} autoComplete="email" style={inputStyle} />
               <label style={lbl}>How many properties or units do you manage?</label>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {COUNTS.map(c => (
@@ -128,11 +146,11 @@ export default function PropertyManagers() {
                   <button key={u} type="button" onClick={() => toggle(u)} style={{ padding: '8px 12px', borderRadius: 20, cursor: 'pointer', fontSize: '.82rem', fontWeight: 600, border: '2px solid ' + (needs.includes(u) ? P : '#e8e8e8'), background: needs.includes(u) ? '#f9f0fb' : '#fff', color: needs.includes(u) ? P : '#555' }}>{u}</button>
                 ))}
               </div>
-              <label style={lbl}>Anything else we should know?</label>
-              <textarea value={f.notes} onChange={set('notes')} rows={3} style={{ ...inputStyle, fontFamily: 'inherit' }} />
+              <label htmlFor="pm-notes" style={lbl}>Anything else we should know?</label>
+              <textarea id="pm-notes" value={f.notes} onChange={set('notes')} rows={3} style={{ ...inputStyle, fontFamily: 'inherit' }} />
               {/* honeypot: hidden from people, bots fill it in */}
               <input tabIndex={-1} autoComplete="off" value={f.website} onChange={set('website')} aria-hidden="true" style={{ position: 'absolute', left: '-9999px', height: 0, width: 0, opacity: 0 }} />
-              {err && <div style={{ color: '#dc2626', fontWeight: 600, fontSize: '.88rem', marginTop: 12 }}>{err}</div>}
+              {err && <div role="alert" style={{ color: '#dc2626', fontWeight: 600, fontSize: '.88rem', marginTop: 12 }}>{err}</div>}
               <button type="submit" disabled={busy} style={{ ...btnStyle, marginTop: 20 }}>{busy ? 'Sending…' : '🤝 Send my request'}</button>
               <p style={{ textAlign: 'center', fontSize: '.76rem', color: '#aaa', margin: '10px 0 0' }}>No commitment · We'll only use this to contact you about your request</p>
             </form>

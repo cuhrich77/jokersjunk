@@ -90,3 +90,14 @@ textarea.form-control { height: 110px; resize: none; }
   .about-values { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 560px) { .about-values { grid-template-columns: 1fr; } }
+
+/* Property Managers page */
+/* Hero sits below the two-row fixed nav (about 140px on desktop, taller on phones when the top bar wraps) */
+.pm-hero { padding-top: 190px; }
+/* The #apply jump lands below the fixed nav */
+.pm-apply { scroll-margin-top: 170px; }
+/* Why-managers cards: 3 columns on desktop, 2 on tablets, 1 on phones */
+.pm-perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.pm-perks > * { min-width: 0; }
+@media (max-width: 900px) { .pm-perks { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .pm-perks { grid-template-columns: 1fr; gap: 16px; } }
