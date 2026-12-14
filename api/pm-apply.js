@@ -7,12 +7,23 @@ export default async function handler(req, res) {
   if (website) return res.status(200).json({ success: true }); // honeypot: bots fill this in
   if (!name || !company || !phone) return res.status(400).json({ error: 'Missing fields' });
 
+  if (String(phone).replace(/\D/g, '').length < 10) return res.status(400).json({ error: 'Invalid phone' });
+
   const key = process.env.RESEND_API_KEY;
-  const send = body => fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: 'Jokers Junk Removal <hello@jokersjunk.com>', ...body }),
-  });
+  // fetch() doesn't throw on 4xx/5xx, so check Resend's answer and throw if it turned the email down.
+  const send = async body => {
+    if (!key) throw new Error('RESEND_API_KEY is not set');
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: 'Jokers Junk Removal <hello@jokersjunk.com>', ...body }),
+    });
+    if (!r.ok) {
+      const detail = await r.text().catch(() => '');
+      throw new Error(`Resend ${r.status}: ${detail.slice(0, 300)}`);
+    }
+    return r;
+  };
   const tel = String(phone).replace(/[^\d+]/g, '');
   const row = (l, v) => `<tr><td style="padding:10px 0;border-bottom:1px solid #e8e8e8;font-weight:bold;color:#555;width:150px;">${l}</td><td style="padding:10px 0;border-bottom:1px solid #e8e8e8;">${esc(v || '—')}</td></tr>`;
 
