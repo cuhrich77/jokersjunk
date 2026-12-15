@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { getLeadSource } from './leadSource';
 
 const supabaseUrl = 'https://pfrwtxznrtohdlblhfbc.supabase.co';
 const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBmcnd0eHpucnRvaGRsYmxoZmJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2MzY2MTAsImV4cCI6MjA5MjIxMjYxMH0.wfPK2tIrS4o1R17VFNEnRrfEAcX_pdd81xgpO8aDpZc';
@@ -40,7 +41,7 @@ export async function saveLead(leadData) {
     service_type: leadData.serviceType,
     scheduled_for: leadData.scheduledFor || 'Flexible',
     status: 'new',
-    source: 'website',
+    source: getLeadSource(), // 'website', or e.g. 'qr-truck' if they came from a QR code
   };
 
   const full = {
