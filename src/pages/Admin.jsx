@@ -133,7 +133,7 @@ export default function Admin() {
 
   const shown = rows.filter(r => filter === 'all' ? true : filter === 'open' ? OPEN.includes(r.status) : r.status === filter);
   return (
-    <section style={{ minHeight: '80vh', padding: '180px 16px 60px', background: '#f4f8f4' }}>
+    <section style={{ minHeight: '80vh', padding: 'calc(var(--nav-h, 150px) + 32px) 16px 60px', background: '#f4f8f4' }}>
       <div style={{ maxWidth: 680, margin: '0 auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <h1 style={{ margin: '0 0 12px' }}>Admin</h1>

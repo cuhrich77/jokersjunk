@@ -11,7 +11,7 @@ export default function Contact() {
       </div>
       <section className="section">
         <div className="container">
-          <div style={{display:'grid',gridTemplateColumns:'1fr 1.4fr',gap:64,alignItems:'start'}}>
+          <div className="contact-grid">
             <div>
               <h2 style={{fontSize:'2.2rem',marginBottom:14}}>We're Here to Help</h2>
               <p style={{color:'#555',lineHeight:1.7,marginBottom:36}}>Whether you have a single item or a whole property, our team is standing by for a fast, free quote.</p>

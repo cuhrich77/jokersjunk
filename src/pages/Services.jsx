@@ -26,7 +26,7 @@ export default function Services() {
 
       <section className="section">
         <div className="container">
-          <div style={{display:'grid',gridTemplateColumns:'repeat(2,1fr)',gap:28}}>
+          <div className="svc-grid">
             {SERVICES.map(s => {
               const isActive = activeCard === s.title;
               return (
