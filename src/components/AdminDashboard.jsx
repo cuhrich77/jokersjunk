@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { G, P } from './AuthCard';
+import { prettySource } from '../lib/leadSource';
 
 const money = n => '$' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
 const monthKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
@@ -15,17 +16,17 @@ function Stat({ label, value, sub, color }) {
   );
 }
 
-function Bars({ items, color }) {
+function Bars({ items, color, fmt = money, labelW = 92 }) {
   const max = Math.max(1, ...items.map(i => i.value));
   return (
     <div>
       {items.map(i => (
         <div key={i.label} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, fontSize: '.85rem' }}>
-          <div style={{ width: 92, color: '#555', flexShrink: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{i.label}</div>
+          <div style={{ width: labelW, color: '#555', flexShrink: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{i.label}</div>
           <div style={{ flex: 1, background: '#f0f0f0', borderRadius: 6, height: 18 }}>
             <div style={{ width: (i.value / max * 100) + '%', minWidth: i.value ? 3 : 0, background: color, height: 18, borderRadius: 6 }} />
           </div>
-          <div style={{ width: 64, textAlign: 'right', fontWeight: 700, color: '#333' }}>{money(i.value)}</div>
+          <div style={{ width: 64, textAlign: 'right', fontWeight: 700, color: '#333' }}>{fmt(i.value)}</div>
         </div>
       ))}
     </div>
@@ -70,13 +71,25 @@ export default function AdminDashboard({ rows }) {
     const open = rows.filter(r => ['new', 'contacted', 'booked'].includes(r.status)).length;
     const toInvoice = rows.filter(r => r.status === 'completed').length;
 
+    // Leads by where they came from (QR codes, website, etc.), last 90 days
+    const since = now.getTime() - 90 * 864e5;
+    const srcMap = {};
+    rows.filter(r => new Date(r.created_at).getTime() >= since).forEach(r => {
+      const k = prettySource(r.source);
+      srcMap[k] = srcMap[k] || { leads: 0, won: 0 };
+      srcMap[k].leads++;
+      if (['booked', 'completed', 'invoiced', 'paid'].includes(r.status)) srcMap[k].won++;
+    });
+    const bySource = Object.entries(srcMap).map(([label, v]) => ({ label, value: v.leads, won: v.won })).sort((a, b) => b.value - a.value);
+    const qrLeads = bySource.filter(s => s.label.startsWith('QR')).reduce((n, s) => n + s.value, 0);
+
     const revThis = sum(paidThis), revLast = sum(paidLast);
     const delta = revLast > 0 ? Math.round((revThis - revLast) / revLast * 100) : null;
     return {
       revThis, revLast, delta, outstanding: sum(invoiced), outstandingCount: invoiced.length,
       avg: paid.length ? sum(paid) / paid.length : 0, paidCount: paid.length,
       newThis: newThis.length, wonThis: wonThis.length, open, toInvoice,
-      months, byService: group(paid, r => r.service_type), byMethod: group(paid, r => r.payment_method),
+      months, bySource, qrLeads, byService: group(paid, r => r.service_type), byMethod: group(paid, r => r.payment_method),
     };
   }, [rows]);
 
@@ -98,6 +111,15 @@ export default function AdminDashboard({ rows }) {
       )}
 
       <Card title="Revenue, last 6 months"><Bars items={d.months} color={G} /></Card>
+      {d.bySource.length > 0 && (
+        <Card title={'Leads by source, last 90 days' + (d.qrLeads ? ' · ' + d.qrLeads + ' from QR codes' : '')}>
+          <Bars items={d.bySource} color="#0d9488" labelW={118}
+            fmt={v => v} />
+          <div style={{ fontSize: '.75rem', color: '#999', marginTop: 4 }}>
+            {d.bySource.map(s => s.label + ': ' + s.won + ' of ' + s.value + ' booked').join(' · ')}
+          </div>
+        </Card>
+      )}
       {d.byService.length > 0 && <Card title="Revenue by service"><Bars items={d.byService} color={P} /></Card>}
       {d.byMethod.length > 0 && <Card title="Revenue by payment method"><Bars items={d.byMethod} color="#2563eb" /></Card>}
       <p style={{ fontSize: '.75rem', color: '#aaa', textAlign: 'center', marginTop: 14 }}>

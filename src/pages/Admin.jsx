@@ -5,6 +5,7 @@ import { supabase, checkIsAdmin, updateLead } from '../lib/supabase';
 import { useAuth } from '../lib/AuthContext';
 import { btnStyle, G, P, inputStyle } from '../components/AuthCard';
 import AdminDashboard from '../components/AdminDashboard';
+import { prettySource } from '../lib/leadSource';
 
 const STATUSES = ['new', 'contacted', 'booked', 'completed', 'invoiced', 'paid', 'lost', 'cancelled'];
 const FILTERS = [['dash', '📊'], ['open', 'Open'], ['all', 'All'], ['invoiced', 'Unpaid'], ['paid', 'Paid']];
@@ -63,7 +64,8 @@ function Row({ b, reload }) {
       <div onClick={() => setOpen(!open)} style={{ padding: 14, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', gap: 8 }}>
         <div>
           <strong style={{ color: G }}>{b.booking_number || '—'}</strong> <span style={{ color: '#333' }}>{b.first_name} {b.last_name}</span>
-          <div style={{ fontSize: '.82rem', color: '#777' }}>{b.service_type} · {b.scheduled_for}{Array.isArray(b.photo_urls) && b.photo_urls.length > 0 ? ` · 📷 ${b.photo_urls.length}` : ''}</div>
+          <div style={{ fontSize: '.82rem', color: '#777' }}>{b.service_type} · {b.scheduled_for}{Array.isArray(b.photo_urls) && b.photo_urls.length > 0 ? ` · 📷 ${b.photo_urls.length}` : ''}
+            {b.source && b.source !== 'website' && <span style={{ marginLeft: 6, padding: '1px 7px', borderRadius: 8, background: '#efe4f2', color: P, fontWeight: 700, fontSize: '.72rem' }}>{prettySource(b.source)}</span>}</div>
         </div>
         <div style={{ textAlign: 'right', fontSize: '.8rem', fontWeight: 700, color: chip }}>
           {b.status}{b.final_price != null ? <div>${Number(b.final_price).toFixed(2)}</div> : null}
