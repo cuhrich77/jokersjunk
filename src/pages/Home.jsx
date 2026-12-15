@@ -14,7 +14,7 @@ export default function Home() {
     <>
       {/* HERO — photo background with dark overlay */}
       <section style={{
-        paddingTop:120,
+        paddingTop:'var(--nav-h, 142px)',
         minHeight:'100vh',
         backgroundImage:"linear-gradient(135deg, rgba(12,32,17,.85) 0%, rgba(30,14,36,.75) 100%), url('/hero-bg.jpg')",
         backgroundSize:'cover',

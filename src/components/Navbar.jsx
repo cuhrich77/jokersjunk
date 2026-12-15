@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
 
@@ -25,9 +25,27 @@ export default function Navbar() {
 
   useEffect(() => { setMenuOpen(false); }, [location.pathname]);
 
+  // Publish the bar's real height (top strip + main bar, not the open menu) as --nav-h,
+  // so pages can start below the fixed nav however much the top strip wraps on small phones.
+  const barRef = useRef(null);
+  useLayoutEffect(() => {
+    const el = barRef.current;
+    if (!el) return undefined;
+    const set = () => document.documentElement.style.setProperty('--nav-h', Math.ceil(el.getBoundingClientRect().height) + 'px');
+    set();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', set);
+      return () => window.removeEventListener('resize', set);
+    }
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   return (
     <nav style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1000, background: '#fff', boxShadow: scrolled ? '0 2px 12px rgba(0,0,0,.08)' : '0 1px 0 #e8e8e8' }}>
 
+      <div ref={barRef}>
       {/* TOP STRIP — service area + account links (1-800-GOT-JUNK style) */}
       <div style={{ background: '#2d7a3a', color: '#fff', fontSize: '.82rem' }}>
         <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 24px', gap: 12 }}>
@@ -102,6 +120,7 @@ export default function Navbar() {
         }}>
           {menuOpen ? '✕' : '☰'}
         </button>
+      </div>
       </div>
 
       {/* Mobile menu */}

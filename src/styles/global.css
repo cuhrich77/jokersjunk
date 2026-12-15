@@ -19,7 +19,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h, 150px) + 20px); }
+/* --nav-h is the fixed nav's measured height, set by Navbar.jsx. The fallbacks are its usual height. */
 body { font-family: 'Barlow', sans-serif; color: var(--dark); background: var(--white); overflow-x: hidden; line-height: 1.6; }
 h1,h2,h3,h4,h5 { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; line-height: 1.1; }
 a { text-decoration: none; color: inherit; }
@@ -54,7 +55,7 @@ textarea.form-control { height: 110px; resize: none; }
 .submit-btn:hover:not(:disabled) { background: var(--orange-dk); transform: translateY(-2px); }
 .submit-btn:disabled { opacity: .7; cursor: not-allowed; }
 
-.inner-hero { padding: 140px 24px 80px; background: linear-gradient(135deg, #f4f8f4 0%, var(--white) 100%); text-align: center; border-bottom: 1px solid var(--border); }
+.inner-hero { padding: calc(var(--nav-h, 142px) + 40px) 24px 80px; background: linear-gradient(135deg, #f4f8f4 0%, var(--white) 100%); text-align: center; border-bottom: 1px solid var(--border); }
 .inner-hero h1 { font-size: clamp(2.4rem, 5vw, 4rem); margin-bottom: 16px; }
 .inner-hero h1 span { color: var(--orange); }
 .inner-hero p { color: var(--mid); font-size: 1.1rem; max-width: 560px; margin: 0 auto 32px; line-height: 1.7; }
@@ -72,7 +73,7 @@ textarea.form-control { height: 110px; resize: none; }
 @media (max-width: 768px) {
   .section { padding: 64px 0; }
   .form-row { grid-template-columns: 1fr; }
-  .inner-hero { padding: 120px 20px 60px; }
+  .inner-hero { padding: calc(var(--nav-h, 160px) + 32px) 20px 60px; }
 }
 
 /* Footer: 4 columns on desktop, 2 on tablets, 1 on phones */
@@ -92,12 +93,22 @@ textarea.form-control { height: 110px; resize: none; }
 @media (max-width: 560px) { .about-values { grid-template-columns: 1fr; } }
 
 /* Property Managers page */
-/* Hero sits below the two-row fixed nav (about 140px on desktop, taller on phones when the top bar wraps) */
-.pm-hero { padding-top: 190px; }
+/* Hero sits below the two-row fixed nav (about 142px on desktop, taller on phones when the top bar wraps) */
+.pm-hero { padding-top: calc(var(--nav-h, 142px) + 48px); }
 /* The #apply jump lands below the fixed nav */
-.pm-apply { scroll-margin-top: 170px; }
+.pm-apply { scroll-margin-top: calc(var(--nav-h, 150px) + 20px); }
 /* Why-managers cards: 3 columns on desktop, 2 on tablets, 1 on phones */
 .pm-perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .pm-perks > * { min-width: 0; }
 @media (max-width: 900px) { .pm-perks { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .pm-perks { grid-template-columns: 1fr; gap: 16px; } }
+
+/* Services page: 2 columns of cards on desktop, 1 on phones */
+.svc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
+.svc-grid > * { min-width: 0; }
+@media (max-width: 768px) { .svc-grid { grid-template-columns: 1fr; gap: 20px; } }
+
+/* Contact page: info beside the booking form on desktop, stacked on tablets and phones */
+.contact-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 64px; align-items: start; }
+.contact-grid > * { min-width: 0; }
+@media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; gap: 40px; } }

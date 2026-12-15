@@ -7,6 +7,15 @@ import {
 
 const TrailerScene = lazy(() => import('./TrailerScene'));
 
+// The 3D trailer needs WebGL. On a phone or browser without it, three.js throws, and without this
+// boundary that error blanks the whole /pricing page. With it, only the 3D view is left out.
+class SceneBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { failed: false }; }
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() {}
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
 const G = '#2d7a3a', P = '#7b2d8b', GL = '#f0f9f2';
 const QUICK = [[0, 'Empty'], [0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1, 'Full']];
 const cond = 'Barlow Condensed,sans-serif';
@@ -182,12 +191,14 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
         </>
       )}
       {!compact && (
-        <div style={{ margin: '14px 0 10px' }}>
-          <Suspense fallback={<div style={{ height: 300, borderRadius: 16, background: '#f1f4f1' }} />}>
-            <TrailerScene fills={est.fills} height={300} />
-          </Suspense>
-          <div style={{ fontSize: '.75rem', color: '#999', textAlign: 'center', marginTop: 6 }}>Drag to spin the trailer</div>
-        </div>
+        <SceneBoundary>
+          <div style={{ margin: '14px 0 10px' }}>
+            <Suspense fallback={<div style={{ height: 300, borderRadius: 16, background: '#f1f4f1' }} />}>
+              <TrailerScene fills={est.fills} height={300} />
+            </Suspense>
+            <div style={{ fontSize: '.75rem', color: '#999', textAlign: 'center', marginTop: 6 }}>Drag to spin the trailer</div>
+          </div>
+        </SceneBoundary>
       )}
       <div style={{ margin: compact ? '12px 0' : '0 0 14px' }}>{miniBar}</div>
       <button type="button" onClick={book} disabled={empty} style={{
