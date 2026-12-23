@@ -9,6 +9,8 @@ export const PRICING = {
   hourlyMinHours: 2,  // minimum for hourly jobs
   curbDiscount: 0.15, // off the volume price when everything is bagged/boxed and waiting at the curb or driveway
   curbMinimum: 79,    // curbside jobs never price below this
+  includedLbs: 2000,  // weight included with a full trailer; scales down with the 1/8 load steps
+  overPerTon: 100,    // charged per ton over that, prorated (county dump fee is about $67/ton)
 };
 
 // Things that add crew time on top of the volume price. hours x crewRate gets added to the estimate.
@@ -105,6 +107,20 @@ export const VARIANTS = ITEMS.flatMap((i) => (i.sizes
   ? i.sizes.map((z) => ({ ...i, id: i.id + ':' + z.id, base: i.id, name: `${i.name} (${z.label})`, cuft: z.cuft, shape: z.shape, model: z.model }))
   : [i]));
 
+// Rough pounds per item, used only for the weight charge. Adjust to match your scale tickets.
+export const WEIGHTS = {
+  sofa: 200, loveseat: 150, sectional: 150, recliner: 90, dresser: 150, nightstand: 40, desk: 120,
+  'mattress:twin': 45, 'mattress:full': 60, 'mattress:queen': 75, 'mattress:king': 100,
+  'boxspring:twin': 35, 'boxspring:full': 50, 'boxspring:queen': 55, 'boxspring:king': 70,
+  'bedframe:twin': 40, 'bedframe:full': 60, 'bedframe:queen': 70, 'bedframe:king': 90,
+  'table:rect': 90, 'table:rectbig': 150, 'table:round': 70, 'table:roundbig': 120, chair: 15,
+  'bookshelf:short': 35, 'bookshelf:medium': 60, 'bookshelf:tall': 100, entcenter: 200,
+  'tv:small': 15, 'tv:medium': 35, 'tv:large': 60,
+  fridge: 250, washer: 170, dryer: 125, stove: 150, dishwasher: 80, waterheater: 130, freezer: 150,
+  grill: 80, mower: 80, treadmill: 220, patioset: 80, bike: 30, tire: 25,
+  bag: 25, box: 30, carpet: 100, yardpile: 400, junkpile: 400,
+};
+
 export const money = (n) => '$' + Math.round(n).toLocaleString();
 
 export function priceForFraction(f) {
@@ -148,6 +164,10 @@ export function buildEstimate({ mode, qty = {}, fills = [0, 0, 0, 0], extras = [
   const high = (useCurb ? curbPrice(baseHigh) : baseHigh) + laborCost;
   const curbSavings = useCurb ? baseLow - curbPrice(baseLow) : 0;
   const yards = cuft / 27;
+  // Weight is only known when items are picked. It is a dumping cost, so curbside does not discount it.
+  const lbs = mode === 'items' ? VARIANTS.reduce((a, i) => a + (qty[i.id] || 0) * (WEIGHTS[i.id] || 0), 0) : 0;
+  const includedLbs = (Math.ceil(fraction * PRICING.increments - 1e-9) / PRICING.increments) * PRICING.includedLbs;
+  const weightFee = Math.round((Math.max(0, lbs - includedLbs) / 2000) * PRICING.overPerTon);
   const est = {
     mode,
     fraction,
@@ -155,8 +175,11 @@ export function buildEstimate({ mode, qty = {}, fills = [0, 0, 0, 0], extras = [
     yards,
     fills: secFills,
     overflow: fraction > 1,
-    low,
-    high,
+    low: low + weightFee,
+    high: high + weightFee,
+    lbs,
+    includedLbs,
+    weightFee,
     sizeLabel: fractionLabel(fraction),
     items: mode === 'items' ? chosen : [],
     extras: chosenExtras.map((x) => x.label),
@@ -177,7 +200,8 @@ export function estimateSummary(est) {
     : est.fills.map((f, k) => `${SECTION_NAMES[k]} ${Math.round(f * 100)}%`).join(', ');
   const labor = est.laborCost ? ` · incl. ${money(est.laborCost)} extra labor (${est.extras.join(', ')})` : '';
   const curb = est.curbside ? ' · CURBSIDE (bagged/at curb) discount applied' : '';
-  return `${money(est.low)}–${money(est.high)} · ${est.sizeLabel} (~${est.yards.toFixed(1)} cu yd) · ${what}${labor}${curb}`;
+  const weight = est.weightFee ? ` · incl. ${money(est.weightFee)} extra weight (~${est.lbs.toLocaleString()} lbs)` : '';
+  return `${money(est.low)}–${money(est.high)} · ${est.sizeLabel} (~${est.yards.toFixed(1)} cu yd) · ${what}${labor}${weight}${curb}`;
 }
 
 // Hand the estimate from the /pricing page to the booking form

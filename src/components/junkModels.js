@@ -186,7 +186,7 @@ export function createJunkKit() {
 
 // Height-map packing: each item goes to the lowest spot, then the one nearest the front.
 export function layoutItems(qty, items, trailer) {
-  const L = trailer.lengthFt, W = trailer.widthFt, MAX = trailer.heightFt + 1.6, CELL = 0.25;
+  const L = trailer.lengthFt, W = trailer.widthFt, H = trailer.heightFt, CELL = 0.25;
   const nx = Math.round(L / CELL), nz = Math.round(W / CELL);
   const floor = new Float32Array(nx * nz);
   const list = [];
@@ -200,7 +200,8 @@ export function layoutItems(qty, items, trailer) {
   });
   list.sort((a, b) => b.size[0] * b.size[2] - a.size[0] * a.size[2]); // big footprints first
   const placed = [];
-  let left = 0;
+  let left = 0, used = 0;
+  const room = L * W * H;
   list.forEach((p) => {
     const [w, h, d] = p.size;
     // short bookshelves can stand
@@ -216,7 +217,11 @@ export function layoutItems(qty, items, trailer) {
         if (!best || score < best.score) best = { score, top, i, j, cx, cz, turn };
       }
     });
-    if (!best || best.top + bh > MAX) { left += 1; return; }
+    const cuft = w * h * d; // each model's box equals its cuft
+    if (used + cuft > room + 0.01) { left += 1; return; }
+    used += cuft;
+    // Hard-to-stack items get squeezed in under the top of the walls.
+    best.top = Math.max(0, Math.min(best.top, H - bh));
     for (let a = best.i; a < best.i + best.cx; a++) for (let b = best.j; b < best.j + best.cz; b++) floor[a * nz + b] = best.top + bh;
     placed.push({
       ...p, y: best.top, turn: best.turn, lying,

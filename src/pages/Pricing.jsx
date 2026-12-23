@@ -18,7 +18,7 @@ const FAQ = [
   { q: 'What\'s included?', a: 'Everything: the crew, loading from anywhere on your property, hauling, disposal fees, donating and recycling what we can, and sweeping up when we\'re done.' },
   { q: 'Is there a discount if my stuff is already at the curb?', a: `Yes. If everything is bagged, boxed, or stacked at the curb or driveway and ready to load, you save ${Math.round(PRICING.curbDiscount * 100)}% on the volume price (curbside pickups start at ${money(PRICING.curbMinimum)}). Just check the box in the estimator. We confirm everything is out front when we arrive.` },
   { q: 'Do you ever charge by the hour?', a: `Most jobs are priced by volume with labor included. For big cleanouts, hoarder situations, or jobs that need a lot of sorting, we also offer hourly crew service: ${money(PRICING.crewRate)} per hour for a 2-person crew and trailer, with a ${PRICING.hourlyMinHours}-hour minimum. Stairs, long carries, and very heavy items add a little crew time to a volume price, and the estimator shows it before you book.` },
-  { q: 'Do you charge by weight?', a: 'Only for heavy materials like concrete, dirt, brick, tile and roofing shingles, since they fill the trailer\'s weight limit before its space. Call us for a quick quote on those.' },
+  { q: 'Do you charge by weight?', a: `Only if a load is unusually heavy. A full trailer includes ${PRICING.includedLbs.toLocaleString()} lbs, smaller loads include a matching share, and extra weight is ${money(PRICING.overPerTon)} per ton. Call us for concrete, dirt, brick, tile and roofing shingles.` },
 ];
 
 export default function Pricing() {

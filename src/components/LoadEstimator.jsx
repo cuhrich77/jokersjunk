@@ -203,6 +203,11 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
           {est.laborCost > 0 && (
             <div style={{ marginTop: 6, fontSize: '.85rem', color: '#555' }}>Includes {money(est.laborCost)} for extra crew time</div>
           )}
+          {est.lbs > 0 && (
+            <div style={{ marginTop: 6, fontSize: '.85rem', color: est.weightFee ? P : '#555' }}>
+              About {est.lbs.toLocaleString()} lbs ({est.includedLbs.toLocaleString()} included){est.weightFee > 0 && `, so ${money(est.weightFee)} extra weight is added`}
+            </div>
+          )}
           {est.overflow && (
             <div style={{ marginTop: 8, fontSize: '.85rem', color: P, fontWeight: 600 }}>🚛🚛 That's more than one trailer. We'll make extra trips, and it's priced in.</div>
           )}
@@ -226,7 +231,7 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
       <p style={{ fontSize: '.78rem', color: '#888', lineHeight: 1.5, marginTop: 10, textAlign: 'center' }}>
         Big cleanout or hoarder job? Ask about hourly crew service: {money(PRICING.crewRate)}/hr, {PRICING.hourlyMinHours}-hour minimum.<br />
         Estimates are based on how much space your items take in our 7×14 trailer. We confirm your final price on site before we lift a thing. The curbside discount applies when everything is out front and ready to load.
-        Heavy materials (concrete, dirt, roofing) are priced by weight.
+        A full trailer includes {PRICING.includedLbs.toLocaleString()} lbs (less for smaller loads); extra weight is {money(PRICING.overPerTon)} per ton. Call us for concrete, dirt or roofing.
       </p>
     </div>
   );
