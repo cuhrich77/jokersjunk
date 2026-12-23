@@ -1,11 +1,16 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { SECTION_COLORS, TRAILER } from '../lib/estimate';
+import { VARIANTS, TRAILER } from '../lib/estimate';
+import { createJunkKit, layoutItems, layoutSections } from './junkModels';
 
-// 3D 7x14 dump trailer split into 4 sections. `fills` = [0..1] x4, front to tailgate.
+// 3D 7x14 dump trailer. With `qty` (item picker) the chosen items drop in as models;
+// without it, `fills` = [0..1] x4 (front to tailgate) heaps mixed junk into each section.
 // Drag to rotate; vertical swipes still scroll the page on phones.
-export default function TrailerScene({ fills, height = 360 }) {
+export default function TrailerScene({ fills, qty, height = 360 }) {
   const mountRef = useRef(null);
+  const noteRef = useRef(null);
+  const qtyRef = useRef(qty);
+  qtyRef.current = qty;
   const fillsRef = useRef(fills);
   fillsRef.current = fills;
 
@@ -22,8 +27,8 @@ export default function TrailerScene({ fills, height = 360 }) {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 300);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x8a96a3, 0.9));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.1);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xa9b4bf, 2.0));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.9);
     sun.position.set(12, 24, 14);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
@@ -46,14 +51,16 @@ export default function TrailerScene({ fills, height = 360 }) {
     const steel = mat(0x2b3037, { metalness: 0.55, roughness: 0.45 });
     const wall = mat(0x59626e, { metalness: 0.35, roughness: 0.55 });
     box(L, 0.25, W, mat(0x4a525c, { roughness: 0.8 }), 0, D - 0.125, 0);
+    const sides = []; // see-through when facing the camera, so the load shows
     [1, -1].forEach((s) => {
-      box(L + 0.3, H, 0.15, wall, 0, D + H / 2, s * (W / 2 + 0.075));
+      const panel = box(L + 0.3, H, 0.15, wall.clone(), 0, D + H / 2, s * (W / 2 + 0.075));
+      sides.push({ mesh: panel, axis: 'z', s });
       box(L + 0.3, 0.18, 0.28, steel, 0, D + H + 0.09, s * (W / 2 + 0.075));
       [-L / 2, -SL, 0, SL, L / 2].forEach((x) => box(0.22, H + 0.2, 0.22, steel, x, D + H / 2 - 0.05, s * (W / 2 + 0.26)));
       box(L + 0.6, 0.45, 0.35, steel, 0, D - 0.47, s * 2.4);
     });
-    box(0.15, H, W + 0.3, wall, -L / 2 - 0.075, D + H / 2, 0);
-    box(0.15, H, W + 0.3, mat(0x7b2d8b, { metalness: 0.35, roughness: 0.55 }), L / 2 + 0.075, D + H / 2, 0); // purple tailgate
+    sides.push({ mesh: box(0.15, H, W + 0.3, wall.clone(), -L / 2 - 0.075, D + H / 2, 0), axis: 'x', s: -1 });
+    sides.push({ mesh: box(0.15, H, W + 0.3, mat(0x7b2d8b, { metalness: 0.35, roughness: 0.55 }), L / 2 + 0.075, D + H / 2, 0), axis: 'x', s: 1 }); // purple tailgate
     const tl = Math.hypot(4, 2.4), ang = Math.atan2(2.4, 4);
     [1, -1].forEach((s) => { const b = box(tl, 0.35, 0.3, steel, -L / 2 - 2, D - 0.47, s * 1.2); b.rotation.y = -s * ang; });
     box(1.1, 0.38, 0.55, steel, -L / 2 - 4.4, D - 0.47, 0);
@@ -71,45 +78,64 @@ export default function TrailerScene({ fills, height = 360 }) {
       scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineM));
     });
 
-    // Fill blocks + % badges
-    const junk = (() => {
-      const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-      g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256);
-      for (let k = 0; k < 160; k++) { const v = (175 + Math.random() * 80) | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(Math.random() * 256, Math.random() * 256, 8 + Math.random() * 48, 5 + Math.random() * 26); }
-      return new THREE.CanvasTexture(c);
-    })();
-    const unit = new THREE.BoxGeometry(1, 1, 1);
-    const edges = new THREE.EdgesGeometry(unit);
-    const cx = (i) => -L / 2 + SL * (i + 0.5);
-    const blocks = [], badges = [], disp = [0, 0, 0, 0];
-    const drawBadge = (b, i, pct) => {
-      const g = b.ctx; g.clearRect(0, 0, 160, 200);
-      g.fillStyle = SECTION_COLORS[i]; g.beginPath(); g.arc(80, 72, 62, 0, Math.PI * 2); g.fill();
-      g.lineWidth = 9; g.strokeStyle = '#fff'; g.stroke();
-      g.fillStyle = '#fff'; g.font = '800 70px "Barlow Condensed", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(String(i + 1), 80, 76);
-      g.fillStyle = 'rgba(26,26,26,.88)'; g.beginPath(); g.roundRect ? g.roundRect(22, 148, 116, 44, 22) : g.rect(22, 148, 116, 44); g.fill();
-      g.fillStyle = '#fff'; g.font = '700 30px "Barlow Condensed", sans-serif'; g.fillText(pct + '%', 80, 171);
-      b.tex.needsUpdate = true; b.last = pct;
+    // Lettering on both sides
+    const sign = document.createElement('canvas'); sign.width = 1024; sign.height = 160;
+    const sg = sign.getContext('2d');
+    sg.fillStyle = '#fff'; sg.textAlign = 'center'; sg.textBaseline = 'middle';
+    sg.font = '900 104px "Barlow Condensed", "Arial Narrow", sans-serif';
+    sg.fillText('JOKERS JUNK REMOVAL', 512, 84, 990);
+    const signTex = new THREE.CanvasTexture(sign);
+    [1, -1].forEach((s) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 1.64), new THREE.MeshBasicMaterial({ map: signTex, transparent: true }));
+      m.position.set(0, D + H / 2, s * (W / 2 + 0.39));
+      if (s < 0) m.rotation.y = Math.PI;
+      scene.add(m);
+    });
+
+    // Junk: one model per item, keyed so existing ones slide and new ones drop in
+    const kit = createJunkKit();
+    const live = new Map();
+    let signature = '';
+    const sync = () => {
+      const q = qtyRef.current, f = fillsRef.current || [0, 0, 0, 0];
+      const next = JSON.stringify(q || f);
+      if (next === signature) return;
+      signature = next;
+      const { placed, left } = q ? layoutItems(q, VARIANTS, TRAILER) : layoutSections(f, TRAILER);
+      const keep = new Set();
+      let fresh = 0;
+      placed.forEach((p) => {
+        keep.add(p.key);
+        let o = live.get(p.key);
+        if (!o) {
+          o = { obj: kit.make(p.kind, p.size, p.seed, p.lying), goal: new THREE.Vector3(), vy: 0, wait: Math.min(fresh++ * 2, 45) };
+          o.obj.position.set(p.x, D + p.y + 7, p.z);
+          o.obj.visible = false;
+          scene.add(o.obj); live.set(p.key, o);
+        }
+        o.goal.set(p.x, D + p.y, p.z);
+        o.obj.rotation.y = p.turn;
+      });
+      live.forEach((o, key) => { if (!keep.has(key)) { scene.remove(o.obj); live.delete(key); } });
+      if (noteRef.current) {
+        noteRef.current.textContent = left ? `+ ${left} more ${left === 1 ? 'item' : 'items'} on the next trip` : '';
+        noteRef.current.style.display = left ? 'block' : 'none';
+      }
     };
-    for (let i = 0; i < 4; i++) {
-      const m = new THREE.Mesh(unit, new THREE.MeshStandardMaterial({ color: SECTION_COLORS[i], map: junk, roughness: 0.85, metalness: 0 }));
-      m.castShadow = true;
-      m.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25 })));
-      m.scale.set(SL - 0.14, 0.001, W - 0.14); m.position.set(cx(i), D, 0); m.visible = false;
-      scene.add(m); blocks.push(m);
-      const c = document.createElement('canvas'); c.width = 160; c.height = 200;
-      const tex = new THREE.CanvasTexture(c);
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
-      sp.scale.set(1.9, 2.375, 1); sp.position.set(cx(i), D + H + 1.7, 0); sp.renderOrder = 10;
-      scene.add(sp);
-      const b = { ctx: c.getContext('2d'), tex, last: -1 };
-      drawBadge(b, i, 0); badges.push(b);
-    }
+    const animate = () => {
+      live.forEach((o) => {
+        if (o.wait > 0) { o.wait -= 1; return; }
+        const p = o.obj.position;
+        o.obj.visible = true;
+        p.x += (o.goal.x - p.x) * 0.2; p.z += (o.goal.z - p.z) * 0.2;
+        o.vy -= 0.035; p.y += o.vy;
+        if (p.y <= o.goal.y) { p.y = o.goal.y; o.vy = Math.abs(o.vy) > 0.2 ? -o.vy * 0.22 : 0; }
+      });
+    };
 
     // Camera orbit
     const target = new THREE.Vector3(-1.5, D + H * 0.3, 0);
-    const cam = { theta: 0.78, phi: 1.05, r: 24 }, goal = { ...cam };
+    const cam = { theta: 0.78, phi: 0.95, r: 24 }, goal = { ...cam };
     let lastInteract = 0, drag = null;
     const el = renderer.domElement;
     const onDown = (e) => { drag = { x: e.clientX, y: e.clientY }; lastInteract = performance.now(); };
@@ -144,13 +170,15 @@ export default function TrailerScene({ fills, height = 360 }) {
         target.y + cam.r * Math.cos(cam.phi),
         target.z + cam.r * Math.sin(cam.phi) * Math.cos(cam.theta));
       camera.lookAt(target);
-      const f = fillsRef.current || [0, 0, 0, 0];
-      for (let i = 0; i < 4; i++) {
-        const t = f[i] || 0; disp[i] += (t - disp[i]) * 0.15; if (Math.abs(t - disp[i]) < 0.001) disp[i] = t;
-        const hh = Math.max(disp[i] * H, 0.001);
-        blocks[i].scale.y = hh; blocks[i].position.y = D + hh / 2; blocks[i].visible = disp[i] > 0.003;
-        const pct = Math.round(t * 100); if (badges[i].last !== pct) drawBadge(badges[i], i, pct);
-      }
+      sync();
+      animate();
+      sides.forEach((w) => {
+        const near = camera.position[w.axis] * w.s > (w.axis === 'x' ? L : W) / 2;
+        const m = w.mesh.material;
+        m.transparent = true; m.depthWrite = !near;
+        m.opacity += ((near ? 0.22 : 1) - m.opacity) * 0.15;
+        w.mesh.castShadow = !near;
+      });
       renderer.render(scene, camera);
     };
     loop();
@@ -166,18 +194,24 @@ export default function TrailerScene({ fills, height = 360 }) {
         if (o.geometry) o.geometry.dispose();
         if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
       });
+      kit.dispose();
+      signTex.dispose();
       renderer.dispose();
       if (el.parentNode) el.parentNode.removeChild(el);
     };
   }, []);
 
   return (
-    <div
-      ref={mountRef}
-      aria-label="3D view of our 7 by 14 foot trailer showing how full your load would make it"
-      role="img"
-      style={{ width: '100%', height, touchAction: 'pan-y', cursor: 'grab', borderRadius: 16, overflow: 'hidden',
-        background: 'radial-gradient(ellipse at 50% 35%, #ffffff 0%, #eef3ef 60%, #dfe7e1 100%)' }}
-    />
+    <div style={{ position: 'relative' }}>
+      <div
+        ref={mountRef}
+        aria-label="3D view of our 7 by 14 foot trailer showing your items loaded in it"
+        role="img"
+        style={{ width: '100%', height, touchAction: 'pan-y', cursor: 'grab', borderRadius: 16, overflow: 'hidden',
+          background: 'radial-gradient(ellipse at 50% 35%, #ffffff 0%, #eef3ef 60%, #dfe7e1 100%)' }}
+      />
+      <div ref={noteRef} style={{ display: 'none', position: 'absolute', left: 10, bottom: 10, padding: '4px 12px',
+        borderRadius: 50, background: '#7b2d8b', color: '#fff', fontSize: '.8rem', fontWeight: 700 }} />
+    </div>
   );
 }

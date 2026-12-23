@@ -41,17 +41,45 @@ export const ITEMS = [
   { id: 'loveseat', name: 'Loveseat', emoji: '🛋️', cat: 'furniture', cuft: 35 },
   { id: 'sectional', name: 'Sectional piece', emoji: '🛋️', cat: 'furniture', cuft: 40 },
   { id: 'recliner', name: 'Recliner / armchair', emoji: '💺', cat: 'furniture', cuft: 25 },
-  { id: 'mattress', name: 'Mattress', emoji: '🛏️', cat: 'furniture', cuft: 30 },
-  { id: 'boxspring', name: 'Box spring', emoji: '🛏️', cat: 'furniture', cuft: 25 },
-  { id: 'bedframe', name: 'Bed frame', emoji: '🛏️', cat: 'furniture', cuft: 15 },
+  { id: 'mattress', name: 'Mattress', emoji: '🛏️', cat: 'furniture', cuft: 30, sizes: [
+    { id: 'twin', label: 'Twin', cuft: 20, shape: [6.25, 0.9, 3.2] },
+    { id: 'full', label: 'Full', cuft: 27, shape: [6.25, 0.9, 4.5] },
+    { id: 'queen', label: 'Queen', cuft: 30, shape: [6.7, 0.9, 5] },
+    { id: 'king', label: 'King', cuft: 40, shape: [6.7, 0.9, 6.3] },
+  ] },
+  { id: 'boxspring', name: 'Box spring', emoji: '🛏️', cat: 'furniture', cuft: 25, sizes: [
+    { id: 'twin', label: 'Twin', cuft: 17, shape: [6.25, 0.9, 3.2] },
+    { id: 'full', label: 'Full', cuft: 23, shape: [6.25, 0.9, 4.5] },
+    { id: 'queen', label: 'Queen', cuft: 25, shape: [6.7, 0.9, 5] },
+    { id: 'king', label: 'King', cuft: 34, shape: [6.7, 0.9, 6.3] },
+  ] },
+  { id: 'bedframe', name: 'Bed frame', emoji: '🛏️', cat: 'furniture', cuft: 15, sizes: [
+    { id: 'twin', label: 'Twin', cuft: 10, shape: [6.25, 0.9, 3.2] },
+    { id: 'full', label: 'Full', cuft: 13, shape: [6.25, 0.9, 4.5] },
+    { id: 'queen', label: 'Queen', cuft: 15, shape: [6.7, 0.9, 5] },
+    { id: 'king', label: 'King', cuft: 20, shape: [6.7, 0.9, 6.3] },
+  ] },
   { id: 'dresser', name: 'Dresser', emoji: '🗄️', cat: 'furniture', cuft: 30 },
   { id: 'nightstand', name: 'Nightstand / end table', emoji: '🗄️', cat: 'furniture', cuft: 6 },
   { id: 'desk', name: 'Desk', emoji: '🖥️', cat: 'furniture', cuft: 30 },
-  { id: 'table', name: 'Dining table', emoji: '🍽️', cat: 'furniture', cuft: 25 },
+  { id: 'table', name: 'Dining table', emoji: '🍽️', cat: 'furniture', cuft: 25, sizes: [
+    { id: 'rect', label: 'Rectangle, seats 4', cuft: 25, shape: [4.5, 2.5, 3] },
+    { id: 'rectbig', label: 'Rectangle, seats 6+', cuft: 36, shape: [6.5, 2.5, 3.4] },
+    { id: 'round', label: 'Round, seats 2–4', cuft: 20, shape: [3.5, 2.5, 3.5], model: 'roundtable' },
+    { id: 'roundbig', label: 'Round, seats 6+', cuft: 32, shape: [5, 2.5, 5], model: 'roundtable' },
+  ] },
   { id: 'chair', name: 'Chair', emoji: '🪑', cat: 'furniture', cuft: 5 },
-  { id: 'bookshelf', name: 'Bookshelf', emoji: '📚', cat: 'furniture', cuft: 15 },
+  { id: 'bookshelf', name: 'Bookshelf', emoji: '📚', cat: 'furniture', cuft: 15, sizes: [
+    { id: 'short', label: 'Short, about 3 ft', cuft: 8, shape: [2.6, 3, 1.1] },
+    { id: 'medium', label: 'Medium, about 4–5 ft', cuft: 15, shape: [2.8, 4.5, 1.2] },
+    { id: 'tall', label: 'Tall, 6 ft or more', cuft: 24, shape: [3.2, 6.3, 1.2] },
+  ] },
   { id: 'entcenter', name: 'Entertainment center', emoji: '📺', cat: 'furniture', cuft: 35 },
-  { id: 'tv', name: 'TV', emoji: '📺', cat: 'furniture', cuft: 6 },
+  { id: 'tv', name: 'TV', emoji: '📺', cat: 'furniture', cuft: 6, sizes: [
+    { id: 'small', label: 'Under 40"', cuft: 3, shape: [2.8, 1.8, 0.6] },
+    { id: 'medium', label: '40–60"', cuft: 6, shape: [4, 2.4, 0.6] },
+    { id: 'large', label: '65" and up', cuft: 10, shape: [5.3, 3.1, 0.6] },
+  ] },
   { id: 'fridge', name: 'Refrigerator', emoji: '🧊', cat: 'appliances', cuft: 40 },
   { id: 'washer', name: 'Washer', emoji: '🫧', cat: 'appliances', cuft: 18 },
   { id: 'dryer', name: 'Dryer', emoji: '🌀', cat: 'appliances', cuft: 18 },
@@ -71,6 +99,11 @@ export const ITEMS = [
   { id: 'yardpile', name: 'Yard debris (pickup-bed pile)', emoji: '🌿', cat: 'bulk', cuft: 55 },
   { id: 'junkpile', name: 'Misc. junk (pickup-bed pile)', emoji: '🧺', cat: 'bulk', cuft: 55 },
 ];
+
+// One entry per thing a customer can count. Sized items get one per size, keyed 'mattress:king'.
+export const VARIANTS = ITEMS.flatMap((i) => (i.sizes
+  ? i.sizes.map((z) => ({ ...i, id: i.id + ':' + z.id, base: i.id, name: `${i.name} (${z.label})`, cuft: z.cuft, shape: z.shape, model: z.model }))
+  : [i]));
 
 export const money = (n) => '$' + Math.round(n).toLocaleString();
 
@@ -93,9 +126,9 @@ export function fractionLabel(f) {
 // mode 'items': qty = { itemId: count }; mode 'sections': fills = [0..1] x4
 export function buildEstimate({ mode, qty = {}, fills = [0, 0, 0, 0], extras = [], curbside = false }) {
   let cuft, secFills;
-  const chosen = ITEMS.filter((i) => qty[i.id] > 0).map((i) => ({ name: i.name, qty: qty[i.id] }));
+  const chosen = VARIANTS.filter((i) => qty[i.id] > 0).map((i) => ({ name: i.name, qty: qty[i.id] }));
   if (mode === 'items') {
-    cuft = ITEMS.reduce((a, i) => a + (qty[i.id] || 0) * i.cuft, 0);
+    cuft = VARIANTS.reduce((a, i) => a + (qty[i.id] || 0) * i.cuft, 0);
     secFills = [0, 1, 2, 3].map((k) => Math.min(1, Math.max(0, (cuft - k * SECTION_CUFT) / SECTION_CUFT)));
   } else {
     secFills = fills.slice();
