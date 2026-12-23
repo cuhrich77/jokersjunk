@@ -204,7 +204,7 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
             <div style={{ marginTop: 6, fontSize: '.85rem', color: '#555' }}>Includes {money(est.laborCost)} for extra crew time</div>
           )}
           {est.lbs > 0 && (
-            <div style={{ marginTop: 6, fontSize: '.85rem', color: est.weightFee ? P : '#555' }}>
+            <div style={{ marginTop: 6, fontSize: '.85rem', color: '#1a1a1a', fontWeight: 600 }}>
               About {est.lbs.toLocaleString()} lbs ({est.includedLbs.toLocaleString()} included){est.weightFee > 0 && `, so ${money(est.weightFee)} extra weight is added`}
             </div>
           )}
@@ -228,7 +228,7 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
         width: '100%', padding: 14, border: 'none', borderRadius: 50, cursor: empty ? 'not-allowed' : 'pointer',
         background: empty ? '#e8e8e8' : G, color: empty ? '#999' : '#fff', fontFamily: cond, fontSize: '1.2rem', fontWeight: 700,
       }}>{bookLabel}</button>
-      <p style={{ fontSize: '.78rem', color: '#888', lineHeight: 1.5, marginTop: 10, textAlign: 'center' }}>
+      <p style={{ fontSize: '.85rem', color: '#1a1a1a', lineHeight: 1.5, marginTop: 10, textAlign: 'center' }}>
         Big cleanout or hoarder job? Ask about hourly crew service: {money(PRICING.crewRate)}/hr, {PRICING.hourlyMinHours}-hour minimum.<br />
         Estimates are based on how much space your items take in our 7×14 trailer. We confirm your final price on site before we lift a thing. The curbside discount applies when everything is out front and ready to load.
         A full trailer includes {PRICING.includedLbs.toLocaleString()} lbs (less for smaller loads); extra weight is {money(PRICING.overPerTon)} per ton. Call us for concrete, dirt or roofing.
