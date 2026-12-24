@@ -60,6 +60,14 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
     }}>{label}</button>
   );
 
+  const stepper = (id, name) => (
+    <div style={{ display: 'flex', alignItems: 'center', border: '1.5px solid #ddd', borderRadius: 8, overflow: 'hidden', background: '#fff' }}>
+      <button type="button" aria-label={'Remove ' + name} onClick={() => bump(id, -1)} style={stepBtn}>−</button>
+      <span style={{ minWidth: 22, textAlign: 'center', fontWeight: 700, fontSize: '.9rem' }}>{qty[id] || 0}</span>
+      <button type="button" aria-label={'Add ' + name} onClick={() => bump(id, 1)} style={stepBtn}>+</button>
+    </div>
+  );
+
   const inputs = (
     <div>
       <div style={{ display: 'flex', gap: 4, background: '#f1f3f1', padding: 4, borderRadius: 12, marginBottom: 16 }}>
@@ -79,6 +87,20 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: compact ? '1fr' : 'repeat(auto-fill,minmax(210px,1fr))', gap: 8 }}>
             {ITEMS.filter((i) => i.cat === cat).map((i) => {
+              if (i.sizes) {
+                const total = i.sizes.reduce((a, z) => a + (qty[i.id + ':' + z.id] || 0), 0);
+                return (
+                  <div key={i.id} style={{ padding: '8px 10px', borderRadius: 12, border: '2px solid ' + (total ? G : '#eee'), background: total ? GL : '#fff' }}>
+                    <div style={{ fontSize: '.9rem', fontWeight: 700, color: '#1a1a1a', marginBottom: 4 }}>{i.emoji} {i.name}</div>
+                    {i.sizes.map((z) => (
+                      <div key={z.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '3px 0' }}>
+                        <span style={{ flex: 1, fontSize: '.85rem', color: '#555' }}>{z.label}</span>
+                        {stepper(i.id + ':' + z.id, i.name + ' ' + z.label)}
+                      </div>
+                    ))}
+                  </div>
+                );
+              }
               const n = qty[i.id] || 0;
               return (
                 <div key={i.id} style={{
@@ -87,11 +109,7 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
                 }}>
                   <span style={{ fontSize: '1.4rem' }}>{i.emoji}</span>
                   <span style={{ flex: 1, fontSize: '.9rem', fontWeight: n ? 700 : 500, color: '#1a1a1a' }}>{i.name}</span>
-                  <div style={{ display: 'flex', alignItems: 'center', border: '1.5px solid #ddd', borderRadius: 8, overflow: 'hidden', background: '#fff' }}>
-                    <button type="button" aria-label={'Remove ' + i.name} onClick={() => bump(i.id, -1)} style={stepBtn}>−</button>
-                    <span style={{ minWidth: 22, textAlign: 'center', fontWeight: 700, fontSize: '.9rem' }}>{n}</span>
-                    <button type="button" aria-label={'Add ' + i.name} onClick={() => bump(i.id, 1)} style={stepBtn}>+</button>
-                  </div>
+                  {stepper(i.id, i.name)}
                 </div>
               );
             })}
@@ -185,6 +203,11 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
           {est.laborCost > 0 && (
             <div style={{ marginTop: 6, fontSize: '.85rem', color: '#555' }}>Includes {money(est.laborCost)} for extra crew time</div>
           )}
+          {est.lbs > 0 && (
+            <div style={{ marginTop: 6, fontSize: '.85rem', color: '#1a1a1a', fontWeight: 600 }}>
+              About {est.lbs.toLocaleString()} lbs ({est.includedLbs.toLocaleString()} included){est.weightFee > 0 && `, so ${money(est.weightFee)} extra weight is added`}
+            </div>
+          )}
           {est.overflow && (
             <div style={{ marginTop: 8, fontSize: '.85rem', color: P, fontWeight: 600 }}>🚛🚛 That's more than one trailer. We'll make extra trips, and it's priced in.</div>
           )}
@@ -194,7 +217,7 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
         <SceneBoundary>
           <div style={{ margin: '14px 0 10px' }}>
             <Suspense fallback={<div style={{ height: 300, borderRadius: 16, background: '#f1f4f1' }} />}>
-              <TrailerScene fills={est.fills} height={300} />
+              <TrailerScene fills={est.fills} qty={mode === 'items' ? qty : null} height={300} />
             </Suspense>
             <div style={{ fontSize: '.75rem', color: '#999', textAlign: 'center', marginTop: 6 }}>Drag to spin the trailer</div>
           </div>
@@ -205,10 +228,10 @@ export default function LoadEstimator({ compact = false, onBook, bookLabel = 'Bo
         width: '100%', padding: 14, border: 'none', borderRadius: 50, cursor: empty ? 'not-allowed' : 'pointer',
         background: empty ? '#e8e8e8' : G, color: empty ? '#999' : '#fff', fontFamily: cond, fontSize: '1.2rem', fontWeight: 700,
       }}>{bookLabel}</button>
-      <p style={{ fontSize: '.78rem', color: '#888', lineHeight: 1.5, marginTop: 10, textAlign: 'center' }}>
+      <p style={{ fontSize: '.85rem', color: '#1a1a1a', lineHeight: 1.5, marginTop: 10, textAlign: 'center' }}>
         Big cleanout or hoarder job? Ask about hourly crew service: {money(PRICING.crewRate)}/hr, {PRICING.hourlyMinHours}-hour minimum.<br />
         Estimates are based on how much space your items take in our 7×14 trailer. We confirm your final price on site before we lift a thing. The curbside discount applies when everything is out front and ready to load.
-        Heavy materials (concrete, dirt, roofing) are priced by weight.
+        A full trailer includes {PRICING.includedLbs.toLocaleString()} lbs (less for smaller loads); extra weight is {money(PRICING.overPerTon)} per ton. Call us for concrete, dirt or roofing.
       </p>
     </div>
   );
